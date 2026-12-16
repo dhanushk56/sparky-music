@@ -2,6 +2,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollReveal from "@/components/ScrollReveal";
+import PageTransition from "@/components/PageTransition";
 
 export const metadata = {
   title: "Sparky Music",
@@ -25,7 +26,7 @@ export default function RootLayout({ children }) {
         </div>
         <Navbar />
         <ScrollReveal />
-        {children}
+        <PageTransition>{children}</PageTransition>
         <Footer />
       </body>
     </html>
