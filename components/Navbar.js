@@ -72,7 +72,7 @@ export default function Navbar() {
           </div>
 
           <div
-            className="lg:hidden absolute top-full left-0 right-0 mt-2 rounded-[26px] glass-nav overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="lg:hidden absolute top-full left-0 right-0 mt-2 rounded-[26px] bg-[#16131f] border border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.32)] overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
               maxHeight: mobileMenuOpen ? "480px" : "0px",
               opacity: mobileMenuOpen ? 1 : 0,
