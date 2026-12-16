@@ -59,7 +59,6 @@ export const ALL_COMMANDS = [
   { "name": "/247 status", "description": "Check the 24/7 mode status.", "module": "Server Setup" },
   { "name": "/lyrics get", "description": "Fetch lyrics for the current song.", "module": "Lyrics" },
   { "name": "/lyrics live", "description": "Show live, time-synced lyrics.", "module": "Lyrics" },
-  { "name": "//lyrics", "description": "Fetch lyrics for the current song.", "module": "Lyrics" },
   { "name": "//playlist create", "description": "Create an empty playlist (max 3).", "module": "Playlists" },
   { "name": "/playlist create", "description": "Create an empty playlist (max 3).", "module": "Playlists" },
   { "name": "//playlist add", "description": "Add the current song to a playlist.", "module": "Playlists" },
