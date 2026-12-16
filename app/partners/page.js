@@ -7,8 +7,8 @@ const partners = [];
 export default function PartnersPage() {
   return (
     <div className="landing-root">
-      <section className="min-h-[40vh] flex items-center relative overflow-hidden bg-[#111017] pt-32 pb-16">
-        <div className="absolute inset-0 bg-gradient-to-br from-gold-primary/[0.04] via-dark-bg to-gold-secondary/[0.02]"></div>
+      <section className="min-h-[40vh] flex items-center relative overflow-hidden bg-transparent pt-32 pb-16">
+        <div className="absolute inset-0 bg-gradient-to-br from-gold-primary/[0.04] via-transparent to-gold-secondary/[0.02]"></div>
         <div className="absolute inset-0 bg-grid-pattern opacity-10"></div>
         <div className="absolute top-10 -right-20 w-96 h-96 bg-gold-primary/[0.06] rounded-full blur-3xl"></div>
         <div className="absolute bottom-0 -left-20 w-80 h-80 bg-gold-secondary/[0.04] rounded-full blur-3xl"></div>
@@ -26,7 +26,7 @@ export default function PartnersPage() {
         </div>
       </section>
 
-      <section className="pb-24 relative bg-[#121019]">
+      <section className="pb-24 relative bg-[#121019]/55">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(183,168,214,0.05)_0%,transparent_50%)]"></div>
         <div className="container mx-auto px-4 relative z-10">
           {partners.length > 0 ? (

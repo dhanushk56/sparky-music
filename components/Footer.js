@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { getUptimeLabel } from "@/lib/formatUptime";
 
 export default function Footer() {
-  const [stats, setStats] = useState({ servers: 0, users: 0, uptime: "99.9%" });
+  const [stats, setStats] = useState({ servers: 0, users: 0, uptime: "--" });
 
   useEffect(() => {
     let cancelled = false;
@@ -12,10 +13,11 @@ export default function Footer() {
       .then((res) => res.json())
       .then((data) => {
         if (cancelled) return;
+        const online = data.online === true || data.status === "online";
         setStats({
           servers: data.servers ?? 0,
           users: data.users ?? 0,
-          uptime: data.online ? "99.9%" : "Offline",
+          uptime: online ? getUptimeLabel(data) : "Offline",
         });
       })
       .catch(() => {});
@@ -25,7 +27,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="bg-gradient-to-r from-dark-card via-dark-bg to-dark-card border-t border-dark-border overflow-hidden relative">
+    <footer className="bg-gradient-to-r from-dark-card/80 via-dark-bg/70 to-dark-card/80 border-t border-dark-border overflow-hidden relative">
       <div className="absolute inset-0 bg-gradient-to-r from-gold-primary/5 via-transparent to-gold-secondary/5"></div>
       <div className="container mx-auto px-4 py-12 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">

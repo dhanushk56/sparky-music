@@ -109,16 +109,16 @@
   --db-blur: blur(18px);
 }
 
-/* Ambient hero-style backdrop (grid + soft violet glows) applied sitewide,
-   fixed behind all content so every page.js shares the landing page's
-   atmosphere, not just the homepage. */
-body { position: relative; }
-body::before {
-  content: "";
+/* Site-wide fixed backdrop: grid, soft violet glows and the dimmed emblem
+   behind every page and section. Content sections use translucent fills so
+   this layer stays visible while scrolling. */
+.site-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
+  overflow: hidden;
   pointer-events: none;
+  background-color: #111017;
   background-image:
     radial-gradient(circle at 12% 8%, rgba(183, 168, 214, 0.07), transparent 42%),
     radial-gradient(circle at 88% 92%, rgba(140, 122, 180, 0.05), transparent 46%),
@@ -126,12 +126,56 @@ body::before {
     linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
   background-size: auto, auto, 40px 40px, 40px 40px;
 }
+.site-bg-emblem {
+  position: absolute;
+  top: 46%;
+  right: clamp(-10rem, -4vw, 0rem);
+  width: min(78vmin, 56rem);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: #07050b url('/hero-emblem.png') center / cover no-repeat;
+  filter: saturate(0.78) brightness(0.64) contrast(1.04);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 0 0 12px rgba(6, 4, 10, 0.72),
+    0 0 0 28px rgba(10, 8, 16, 0.45),
+    0 24px 80px 36px rgba(0, 0, 0, 0.92),
+    inset 0 0 70px 26px rgba(0, 0, 0, 0.72);
+}
+.site-bg-emblem::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, transparent 30%, rgba(17, 16, 23, 0.34) 62%, rgba(17, 16, 23, 0.86) 100%);
+}
+.site-bg-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 66% 46%, rgba(17, 16, 23, 0.14) 0%, rgba(17, 16, 23, 0.3) 35%, rgba(17, 16, 23, 0.68) 68%, #111017 100%),
+    linear-gradient(90deg, rgba(17, 16, 23, 0.92) 0%, rgba(17, 16, 23, 0.72) 26%, rgba(17, 16, 23, 0.24) 52%, rgba(17, 16, 23, 0.12) 78%, rgba(17, 16, 23, 0.35) 100%);
+}
+@media (max-width: 1023px) {
+  .site-bg-emblem {
+    top: 52%;
+    right: 50%;
+    width: min(126vw, 42rem);
+    transform: translate(50%, -50%);
+    filter: saturate(0.7) brightness(0.42) contrast(1.04);
+  }
+  .site-bg-shade {
+    background: radial-gradient(ellipse at 50% 52%, rgba(17, 16, 23, 0.5) 0%, rgba(17, 16, 23, 0.72) 48%, rgba(17, 16, 23, 0.96) 82%, #111017 100%);
+  }
+}
 
 .main { max-width: 1080px; margin: 0 auto; padding: 6.5rem 1.25rem 4rem; }
 .hero { padding: 2rem 0 2.5rem; }
 .hero h1 { font-family: 'Orbitron', sans-serif; font-size: 2.25rem; color: var(--db-text); margin: 0.75rem 0; }
 .hero p { color: var(--db-muted); font-size: 1.05rem; max-width: 560px; }
-.hero-buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.hero-buttons { display: flex; justify-content: center; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+
 .badge {
   display: inline-flex; align-items: center; gap: 0.4rem;
   background: rgba(183,168,214,0.09); border: 1px solid rgba(183,168,214,0.2);

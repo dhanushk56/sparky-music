@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getUptimeLabel } from "@/lib/formatUptime";
 
 export default function StatusWidget() {
   const [status, setStatus] = useState({ state: "unknown", servers: "--", users: "--", uptime: "--" });
@@ -19,7 +20,7 @@ export default function StatusWidget() {
             state: isOnline ? "online" : "offline",
             servers: data.servers ?? "--",
             users: data.users ?? "--",
-            uptime: data.uptime ?? "--",
+            uptime: getUptimeLabel(data),
           });
         }
       } catch {

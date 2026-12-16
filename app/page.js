@@ -2,19 +2,23 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { getUptimeLabel } from "@/lib/formatUptime";
 
 export default function HomePage() {
-  const [stats, setStats] = useState({ servers: 0, users: 0 });
-  const [isOnline, setIsOnline] = useState(true);
+  const [stats, setStats] = useState({ servers: 0, users: 0, uptime: "--" });
 
   useEffect(() => {
     fetch("/api/status")
       .then((res) => res.json())
       .then((data) => {
-        setIsOnline(data.status === "online" || data.uptime > 0);
-        setStats({ servers: data.servers || 0, users: data.users || 0 });
+        const online = data.online === true || data.status === "online";
+        setStats({
+          servers: data.servers || 0,
+          users: data.users || 0,
+          uptime: online ? getUptimeLabel(data) : "Offline",
+        });
       })
-      .catch(() => setIsOnline(false));
+      .catch(() => setStats((s) => ({ ...s, uptime: "Offline" })));
   }, []);
 
   const features = [
@@ -32,8 +36,8 @@ export default function HomePage() {
   return (
     <div className="landing-root">
       {/* ==================== HERO ==================== */}
-      <section className="min-h-screen flex items-center justify-center relative overflow-hidden bg-[#111017]">
-        <div className="absolute inset-0 bg-gradient-to-br from-gold-primary/[0.04] via-dark-bg to-gold-secondary/[0.02]"></div>
+      <section className="min-h-screen flex items-center justify-center relative overflow-hidden bg-transparent">
+        <div className="absolute inset-0 bg-gradient-to-br from-gold-primary/[0.04] via-transparent to-gold-secondary/[0.03]"></div>
         <div className="absolute inset-0 bg-grid-pattern opacity-10"></div>
         <div className="absolute top-20 -right-20 w-96 h-96 bg-gold-primary/[0.06] rounded-full blur-3xl"></div>
         <div className="absolute bottom-20 -left-20 w-80 h-80 bg-gold-secondary/[0.04] rounded-full blur-3xl"></div>
@@ -89,16 +93,20 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center">
-          <span className="text-[#8a8499] text-sm mb-2">Scroll to explore</span>
-          <div className="w-6 h-10 border-2 border-gold-primary/30 rounded-full flex justify-center relative">
-            <div className="w-1 h-3 bg-gold-primary/80 rounded-full mt-2 animate-[scrollDot_2.6s_ease-in-out_infinite]"></div>
-          </div>
-        </div>
+        <a
+          href="#core-capabilities"
+          aria-label="Scroll to Core Capabilities"
+          className="group absolute bottom-8 left-1/2 z-10 -translate-x-1/2 inline-flex flex-col items-center rounded-2xl px-4 py-2 text-[#9a94a8] hover:text-[#d5caea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-primary/40 transition-colors duration-500 cursor-pointer"
+        >
+          <span className="text-sm mb-2">Scroll to explore</span>
+          <span className="w-6 h-10 border-2 border-gold-primary/35 group-hover:border-gold-primary/60 rounded-full flex justify-center relative transition-colors duration-500">
+            <span className="w-1 h-3 bg-gold-primary/80 group-hover:bg-gold-primary rounded-full mt-2 animate-[scrollDot_2.6s_ease-in-out_infinite]"></span>
+          </span>
+        </a>
       </section>
 
       {/* ==================== CORE CAPABILITIES ==================== */}
-      <section className="pt-24 pb-12 relative overflow-hidden bg-[#121019]">
+      <section id="core-capabilities" className="pt-24 pb-12 relative overflow-hidden bg-[#121019]/55">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(183,168,214,0.05)_0%,transparent_50%)]"></div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-20">
@@ -133,7 +141,7 @@ export default function HomePage() {
       </section>
 
       {/* ==================== WHY CHOOSE ==================== */}
-      <section className="py-24 relative bg-[#111017] border-t border-white/[0.05]">
+      <section className="py-24 relative bg-[#111017]/45 border-t border-white/[0.05]">
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-primary/[0.08] border border-gold-primary/[0.18] text-gold-primary font-mono text-sm mb-6 uppercase tracking-widest">
@@ -173,7 +181,7 @@ export default function HomePage() {
       </section>
 
       {/* ==================== STATISTICS ==================== */}
-      <section className="py-16 relative bg-[#0f0e15] border-t border-white/[0.05]">
+      <section className="py-16 relative bg-[#0f0e15]/55 border-t border-white/[0.05]">
         <div className="container mx-auto px-4 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto text-center">
             <div className="relative group scroll-reveal-card">
@@ -190,7 +198,7 @@ export default function HomePage() {
             </div>
             <div className="relative group scroll-reveal-card">
               <div className="bg-white/[0.03] backdrop-blur-2xl border border-gold-primary/15 rounded-2xl p-8 group-hover:border-gold-primary/30 group-hover:-translate-y-0.5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
-                <div className="text-3xl font-orbitron font-bold text-gold-primary mb-2">99.9%</div>
+                <div className="text-3xl font-orbitron font-bold text-gold-primary mb-2 whitespace-nowrap">{stats.uptime}</div>
                 <p className="text-[#aaa4b8] text-sm uppercase tracking-wider">System Uptime</p>
               </div>
             </div>
@@ -199,7 +207,7 @@ export default function HomePage() {
       </section>
 
       {/* ==================== FINAL CTA ==================== */}
-      <section className="py-24 relative overflow-hidden bg-[#111017] border-t border-white/[0.05]">
+      <section className="py-24 relative overflow-hidden bg-[#111017]/45 border-t border-white/[0.05]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(183,168,214,0.055)_0%,transparent_60%)] pointer-events-none"></div>
         <div className="container mx-auto px-4 relative z-10 text-center">
           <div className="mb-10 inline-block relative group">

@@ -10,8 +10,8 @@ export default async function LoginPage({ searchParams }) {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center relative overflow-hidden bg-[#111017] px-4">
-      <div className="absolute inset-0 bg-gradient-to-br from-gold-primary/[0.06] via-dark-bg to-gold-secondary/[0.03]"></div>
+    <main className="min-h-screen flex items-center justify-center relative overflow-hidden bg-transparent px-4">
+      <div className="absolute inset-0 bg-gradient-to-br from-gold-primary/[0.06] via-transparent to-gold-secondary/[0.03]"></div>
       <div className="absolute inset-0 bg-grid-pattern opacity-10"></div>
       <div className="absolute top-20 -right-20 w-96 h-96 bg-gold-primary/[0.06] rounded-full blur-3xl"></div>
       <div className="absolute bottom-20 -left-20 w-80 h-80 bg-gold-secondary/[0.04] rounded-full blur-3xl"></div>

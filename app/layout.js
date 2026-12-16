@@ -19,6 +19,10 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
+        <div className="site-bg" aria-hidden="true">
+          <div className="site-bg-emblem"></div>
+          <div className="site-bg-shade"></div>
+        </div>
         <Navbar />
         <ScrollReveal />
         {children}
