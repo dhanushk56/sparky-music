@@ -5,7 +5,7 @@ export default async function PrivacyPage() {
     <>
       <main className="main">
         <div className="policy-content">
-          <h2 style={{ color: "#e8e0d8", marginBottom: "1.5rem" }}>Privacy Policy</h2>
+          <h2 style={{ color: "var(--db-text)", marginBottom: "1.5rem" }}>Privacy Policy</h2>
           <p><strong>Last updated:</strong> September 2026</p>
           <p>Sparky Music respects your privacy. This Privacy Policy explains how we collect, use, and protect your data.</p>
           <ol>

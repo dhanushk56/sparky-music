@@ -7,11 +7,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'dark-bg': '#08050f',
-        'dark-card': '#120a1e',
-        'dark-border': 'rgba(255,255,255,0.08)',
-        'gold-primary': '#A855F7',
-        'gold-secondary': '#7C3AED',
+        'dark-bg': '#111017',
+        'dark-card': '#1a1723',
+        'dark-border': 'rgba(255,255,255,0.06)',
+        'gold-primary': '#b7a8d6',
+        'gold-secondary': '#8d7bb5',
       },
       fontFamily: {
         orbitron: ['Orbitron', 'sans-serif'],

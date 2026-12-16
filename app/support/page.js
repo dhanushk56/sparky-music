@@ -9,7 +9,7 @@ export default function SupportPage() {
     <main className="main" style={{ maxWidth: "700px", margin: "0 auto" }}>
       <div className="hero" style={{ padding: "2rem 0" }}>
         <h1>Support</h1>
-        <p style={{ color: "#a09890" }}>
+        <p style={{ color: "var(--db-muted)" }}>
           Have a question or need help? Choose an option below.
         </p>
       </div>
@@ -18,8 +18,8 @@ export default function SupportPage() {
         <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "0.75rem" }}>
           <i className="fas fa-shield-halved" style={{ fontSize: "1.5rem", color: "var(--db-gold)" }}></i>
           <div>
-            <h3 style={{ color: "#e8e0d8", margin: 0 }}>Join our Discord Server</h3>
-            <p style={{ color: "#808098", margin: "0.25rem 0 0 0", fontSize: "0.9rem" }}>
+            <h3 style={{ color: "var(--db-text)", margin: 0 }}>Join our Discord Server</h3>
+            <p style={{ color: "var(--db-muted)", margin: "0.25rem 0 0 0", fontSize: "0.9rem" }}>
               Get live help from the community and developers.
             </p>
           </div>
@@ -33,8 +33,8 @@ export default function SupportPage() {
         <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "0.75rem" }}>
           <i className="fas fa-envelope" style={{ fontSize: "1.5rem", color: "var(--db-gold)" }}></i>
           <div>
-            <h3 style={{ color: "#e8e0d8", margin: 0 }}>Email Us</h3>
-            <p style={{ color: "#808098", margin: "0.25rem 0 0 0", fontSize: "0.9rem" }}>
+            <h3 style={{ color: "var(--db-text)", margin: 0 }}>Email Us</h3>
+            <p style={{ color: "var(--db-muted)", margin: "0.25rem 0 0 0", fontSize: "0.9rem" }}>
               For business inquiries or direct support.
             </p>
           </div>
@@ -48,8 +48,8 @@ export default function SupportPage() {
         <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "0.75rem" }}>
           <i className="fas fa-book" style={{ fontSize: "1.5rem", color: "var(--db-gold)" }}></i>
           <div>
-            <h3 style={{ color: "#e8e0d8", margin: 0 }}>Documentation</h3>
-            <p style={{ color: "#808098", margin: "0.25rem 0 0 0", fontSize: "0.9rem" }}>
+            <h3 style={{ color: "var(--db-text)", margin: 0 }}>Documentation</h3>
+            <p style={{ color: "var(--db-muted)", margin: "0.25rem 0 0 0", fontSize: "0.9rem" }}>
               See every music command and what it does.
             </p>
           </div>

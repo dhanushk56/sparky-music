@@ -32,28 +32,28 @@ export default function HomePage() {
   return (
     <div className="landing-root">
       {/* ==================== HERO ==================== */}
-      <section className="min-h-screen flex items-center justify-center relative overflow-hidden bg-[#050507]">
-        <div className="absolute inset-0 bg-gradient-to-br from-gold-primary/5 via-dark-bg to-gold-secondary/[0.03]"></div>
+      <section className="min-h-screen flex items-center justify-center relative overflow-hidden bg-[#111017]">
+        <div className="absolute inset-0 bg-gradient-to-br from-gold-primary/[0.04] via-dark-bg to-gold-secondary/[0.02]"></div>
         <div className="absolute inset-0 bg-grid-pattern opacity-10"></div>
-        <div className="absolute top-20 -right-20 w-96 h-96 bg-gold-primary/10 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-20 -left-20 w-80 h-80 bg-gold-secondary/[0.06] rounded-full blur-3xl"></div>
+        <div className="absolute top-20 -right-20 w-96 h-96 bg-gold-primary/[0.06] rounded-full blur-3xl"></div>
+        <div className="absolute bottom-20 -left-20 w-80 h-80 bg-gold-secondary/[0.04] rounded-full blur-3xl"></div>
 
         <div className="container mx-auto px-4 relative z-10 pt-32 lg:pt-16">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="hero-content space-y-8 text-center lg:text-left">
               <div className="space-y-6">
                 <div>
-                  <div className="w-16 h-16 mx-auto lg:mx-0 mb-5 rounded-full bg-gradient-to-br from-gold-primary to-gold-secondary flex items-center justify-center text-black font-orbitron font-bold text-2xl">
+                  <div className="w-16 h-16 mx-auto lg:mx-0 mb-5 rounded-full bg-gradient-to-br from-gold-primary to-gold-secondary flex items-center justify-center text-[#1c1726] font-orbitron font-bold text-2xl">
                     S
                   </div>
-                  <h1 className="text-5xl md:text-6xl lg:text-7xl font-orbitron font-bold mb-5 text-white">
+                  <h1 className="text-5xl md:text-6xl lg:text-7xl font-orbitron font-bold mb-5 text-[#f0ecf5]">
                     Sparky <span className="text-gold-primary">Music</span>
                   </h1>
                 </div>
                 <h2 className="text-xl lg:text-2xl font-semibold font-orbitron text-gold-primary mb-5 text-center lg:text-left">
                   The Discord music bot
                 </h2>
-                <p className="text-lg lg:text-xl text-gray-400 leading-relaxed text-center lg:text-left">
+                <p className="text-lg lg:text-xl text-[#aaa4b8] leading-relaxed text-center lg:text-left">
                   Crystal-clear music for your Discord server — playlists, live lyrics, autoplay, 24/7 mode and a beautiful now-playing panel.
                 </p>
               </div>
@@ -67,19 +67,19 @@ export default function HomePage() {
               </div>
             </div>
             <div className="hero-image flex justify-center lg:justify-end">
-              <div className="floating-container-clean w-full max-w-lg rounded-2xl border border-white/10 bg-black/40 backdrop-blur-2xl p-5">
+              <div className="floating-container-clean w-full max-w-lg rounded-2xl border border-white/[0.08] bg-[#181522]/65 backdrop-blur-2xl p-5">
                 <div className="flex items-center gap-2 mb-4">
                   <span className="w-3 h-3 rounded-full bg-red-400/70"></span>
                   <span className="w-3 h-3 rounded-full bg-yellow-400/70"></span>
                   <span className="w-3 h-3 rounded-full bg-green-400/70"></span>
-                  <span className="ml-auto text-xs text-gray-500 font-mono">Now Playing</span>
+                  <span className="ml-auto text-xs text-[#8a8499] font-mono">Now Playing</span>
                 </div>
                 <div className="space-y-3">
                   {["▶  Play", "⏭  Skip", "🔁  Loop", "🔀  Shuffle"].map((row, i) => (
                     <div key={i} className="flex items-center justify-between rounded-xl border border-gold-primary/10 bg-white/[0.03] px-4 py-3">
-                      <span className="text-sm text-gray-300">{row}</span>
+                      <span className="text-sm text-[#d0cbd9]">{row}</span>
                       <span className="h-5 w-9 rounded-full bg-gold-primary/80 relative">
-                        <span className="absolute top-0.5 right-0.5 h-4 w-4 rounded-full bg-black"></span>
+                        <span className="absolute top-0.5 right-0.5 h-4 w-4 rounded-full bg-[#1c1726]"></span>
                       </span>
                     </div>
                   ))}
@@ -90,25 +90,25 @@ export default function HomePage() {
         </div>
 
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center">
-          <span className="text-gray-500 text-sm mb-2">Scroll to explore</span>
-          <div className="w-6 h-10 border-2 border-gold-primary/40 rounded-full flex justify-center relative">
-            <div className="w-1 h-3 bg-gold-primary rounded-full mt-2 animate-[scrollDot_2s_infinite]"></div>
+          <span className="text-[#8a8499] text-sm mb-2">Scroll to explore</span>
+          <div className="w-6 h-10 border-2 border-gold-primary/30 rounded-full flex justify-center relative">
+            <div className="w-1 h-3 bg-gold-primary/80 rounded-full mt-2 animate-[scrollDot_2.6s_ease-in-out_infinite]"></div>
           </div>
         </div>
       </section>
 
       {/* ==================== CORE CAPABILITIES ==================== */}
-      <section className="pt-24 pb-12 relative overflow-hidden bg-black">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(168,85,247,0.08)_0%,transparent_50%)]"></div>
+      <section className="pt-24 pb-12 relative overflow-hidden bg-[#121019]">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(183,168,214,0.05)_0%,transparent_50%)]"></div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-20">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-primary/10 border border-gold-primary/20 text-gold-primary font-mono text-sm mb-6 uppercase tracking-widest shadow-[0_0_20px_rgba(168,85,247,0.2)]">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-primary/[0.08] border border-gold-primary/[0.18] text-gold-primary font-mono text-sm mb-6 uppercase tracking-widest">
               <i className="fas fa-bolt"></i> Core Capabilities
             </div>
-            <h2 className="text-3xl lg:text-4xl font-orbitron font-bold mb-6 text-white">
+            <h2 className="text-3xl lg:text-4xl font-orbitron font-bold mb-6 text-[#f0ecf5]">
               Everything Your <br /><span className="gradient-text">Music Needs</span>
             </h2>
-            <p className="text-xl text-gray-400 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-xl text-[#aaa4b8] max-w-2xl mx-auto leading-relaxed">
               Playback, playlists, lyrics and more — built only for music.
             </p>
           </div>
@@ -116,13 +116,13 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {features.slice(0, 9).map((feature, index) => (
               <div key={index} className="relative group [perspective:1000px] h-full feature-card" style={{ transitionDelay: `${(index % 3) * 90}ms` }}>
-                                <div className="relative h-full overflow-hidden bg-black/40 backdrop-blur-2xl border border-gold-primary/20 rounded-2xl p-8 transition-all duration-500 group-hover:bg-[#0a0a0a]/80 group-hover:border-gold-primary/40 group-hover:-translate-y-1 hover:scale-[1.02]">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-gold-primary/10 rounded-full blur-[50px] pointer-events-none group-hover:bg-gold-primary/20 transition-all duration-500"></div>
-                  <div className="w-11 h-11 rounded-xl bg-gold-primary/10 border border-gold-primary/20 flex items-center justify-center mb-4"><i className={`fas ${feature.icon} text-gold-primary text-lg`}></i></div>
-                  <h3 className="text-xl font-orbitron font-bold text-white mb-3 group-hover:text-gold-primary transition-colors duration-300">
+                                <div className="relative h-full overflow-hidden bg-white/[0.03] backdrop-blur-2xl border border-gold-primary/15 rounded-2xl p-8 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:bg-[#1d1928]/60 group-hover:border-gold-primary/30 group-hover:-translate-y-0.5">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gold-primary/[0.06] rounded-full blur-[50px] pointer-events-none group-hover:bg-gold-primary/[0.1] transition-colors duration-700"></div>
+                  <div className="w-11 h-11 rounded-xl bg-gold-primary/[0.08] border border-gold-primary/15 flex items-center justify-center mb-4"><i className={`fas ${feature.icon} text-gold-primary text-lg`}></i></div>
+                  <h3 className="text-xl font-orbitron font-bold text-[#ede8f3] mb-3 group-hover:text-gold-primary transition-colors duration-500">
                     {feature.title}
                   </h3>
-                  <p className="text-gray-400 text-sm leading-relaxed group-hover:text-gray-300 transition-colors duration-300 relative z-10">
+                  <p className="text-[#aaa4b8] text-sm leading-relaxed group-hover:text-[#c9c3d4] transition-colors duration-500 relative z-10">
                     {feature.desc}
                   </p>
                 </div>
@@ -133,16 +133,16 @@ export default function HomePage() {
       </section>
 
       {/* ==================== WHY CHOOSE ==================== */}
-      <section className="py-24 relative bg-black border-t border-white/[0.02]">
+      <section className="py-24 relative bg-[#111017] border-t border-white/[0.05]">
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-primary/10 border border-gold-primary/20 text-gold-primary font-mono text-sm mb-6 uppercase tracking-widest">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-primary/[0.08] border border-gold-primary/[0.18] text-gold-primary font-mono text-sm mb-6 uppercase tracking-widest">
               <i className="fas fa-star"></i> The Sparky Advantage
             </div>
-            <h2 className="text-3xl lg:text-4xl font-orbitron font-bold text-white mb-6">
+            <h2 className="text-3xl lg:text-4xl font-orbitron font-bold text-[#f0ecf5] mb-6">
               Why Choose <span className="gradient-text">Sparky Music?</span>
             </h2>
-            <p className="text-xl text-gray-400 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-xl text-[#aaa4b8] max-w-2xl mx-auto leading-relaxed">
               Everything you need for music in your server.
             </p>
           </div>
@@ -156,10 +156,10 @@ export default function HomePage() {
               { icon: "fa-crown", title: "Optional Premium", desc: "Everything core is free; premium adds 24/7, autoplay and more channels." },
             ].map((item, i) => (
               <div key={i} className="relative group scroll-reveal-card">
-                <div className="relative bg-black/40 backdrop-blur-2xl border border-gold-primary/20 rounded-2xl p-8 transition-all duration-500 group-hover:border-gold-primary/40 group-hover:-translate-y-1">
-                  <div className="w-11 h-11 rounded-xl bg-gold-primary/10 border border-gold-primary/20 flex items-center justify-center mb-4"><i className={`fas ${item.icon} text-gold-primary text-lg`}></i></div>
-                  <h3 className="text-xl font-orbitron font-bold text-white mb-3">{item.title}</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">{item.desc}</p>
+                <div className="relative bg-white/[0.03] backdrop-blur-2xl border border-gold-primary/15 rounded-2xl p-8 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:bg-[#1d1928]/50 group-hover:border-gold-primary/30 group-hover:-translate-y-0.5">
+                  <div className="w-11 h-11 rounded-xl bg-gold-primary/[0.08] border border-gold-primary/15 flex items-center justify-center mb-4"><i className={`fas ${item.icon} text-gold-primary text-lg`}></i></div>
+                  <h3 className="text-xl font-orbitron font-bold text-[#ede8f3] mb-3">{item.title}</h3>
+                  <p className="text-[#aaa4b8] text-sm leading-relaxed">{item.desc}</p>
                 </div>
               </div>
             ))}
@@ -173,25 +173,25 @@ export default function HomePage() {
       </section>
 
       {/* ==================== STATISTICS ==================== */}
-      <section className="py-16 relative bg-[#03060a] border-t border-white/[0.02]">
+      <section className="py-16 relative bg-[#0f0e15] border-t border-white/[0.05]">
         <div className="container mx-auto px-4 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto text-center">
             <div className="relative group scroll-reveal-card">
-              <div className="bg-black/40 backdrop-blur-2xl border border-gold-primary/20 rounded-2xl p-8 group-hover:border-gold-primary/40 transition-all duration-500">
+              <div className="bg-white/[0.03] backdrop-blur-2xl border border-gold-primary/15 rounded-2xl p-8 group-hover:border-gold-primary/30 group-hover:-translate-y-0.5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
                 <div className="text-3xl font-orbitron font-bold text-gold-primary mb-2">{stats.servers || 0}</div>
-                <p className="text-gray-400 text-sm uppercase tracking-wider">Active Servers</p>
+                <p className="text-[#aaa4b8] text-sm uppercase tracking-wider">Active Servers</p>
               </div>
             </div>
             <div className="relative group scroll-reveal-card">
-              <div className="bg-black/40 backdrop-blur-2xl border border-gold-primary/20 rounded-2xl p-8 group-hover:border-gold-primary/40 transition-all duration-500">
+              <div className="bg-white/[0.03] backdrop-blur-2xl border border-gold-primary/15 rounded-2xl p-8 group-hover:border-gold-primary/30 group-hover:-translate-y-0.5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
                 <div className="text-3xl font-orbitron font-bold text-gold-primary mb-2">{stats.users || 0}</div>
-                <p className="text-gray-400 text-sm uppercase tracking-wider">Global Users</p>
+                <p className="text-[#aaa4b8] text-sm uppercase tracking-wider">Global Users</p>
               </div>
             </div>
             <div className="relative group scroll-reveal-card">
-              <div className="bg-black/40 backdrop-blur-2xl border border-gold-primary/20 rounded-2xl p-8 group-hover:border-gold-primary/40 transition-all duration-500">
+              <div className="bg-white/[0.03] backdrop-blur-2xl border border-gold-primary/15 rounded-2xl p-8 group-hover:border-gold-primary/30 group-hover:-translate-y-0.5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
                 <div className="text-3xl font-orbitron font-bold text-gold-primary mb-2">99.9%</div>
-                <p className="text-gray-400 text-sm uppercase tracking-wider">System Uptime</p>
+                <p className="text-[#aaa4b8] text-sm uppercase tracking-wider">System Uptime</p>
               </div>
             </div>
           </div>
@@ -199,19 +199,19 @@ export default function HomePage() {
       </section>
 
       {/* ==================== FINAL CTA ==================== */}
-      <section className="py-24 relative overflow-hidden bg-[#050507] border-t border-white/[0.02]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.08)_0%,transparent_60%)] pointer-events-none"></div>
+      <section className="py-24 relative overflow-hidden bg-[#111017] border-t border-white/[0.05]">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(183,168,214,0.055)_0%,transparent_60%)] pointer-events-none"></div>
         <div className="container mx-auto px-4 relative z-10 text-center">
           <div className="mb-10 inline-block relative group">
-                        <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-gold-primary to-gold-secondary flex items-center justify-center text-black font-orbitron font-bold text-3xl z-10">
+                        <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-gold-primary to-gold-secondary flex items-center justify-center text-[#1c1726] font-orbitron font-bold text-3xl z-10">
               S
             </div>
           </div>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-orbitron font-bold text-white mb-6">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-orbitron font-bold text-[#f0ecf5] mb-6">
             Start the music<br />
             <span className="gradient-text">in seconds.</span>
           </h2>
-          <p className="text-lg md:text-xl text-gray-300 mb-12 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl text-[#c4bfce] mb-12 max-w-2xl mx-auto leading-relaxed">
             Join the communities already listening with Sparky Music.
           </p>
           <div className="flex flex-col sm:flex-row gap-5 items-center justify-center">

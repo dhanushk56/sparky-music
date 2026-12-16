@@ -92,7 +92,7 @@ export default function UptimeCounter() {
         }
         .clock-label {
           font-size: 0.6rem;
-          color: #808098;
+          color: var(--db-muted, #a9a3b7);
           text-transform: uppercase;
           letter-spacing: 0.08rem;
           margin-bottom: 0.15rem;
@@ -115,26 +115,26 @@ export default function UptimeCounter() {
           right: 0;
           height: 50%;
           overflow: hidden;
-          background: #1a1a2e;
+          background: #232030;
           border-radius: 3px;
           font-size: 1.5rem;
           font-weight: 600;
-          color: #e8e0d8;
+          color: var(--db-text, #ece8f2);
           text-align: center;
           line-height: 2.4rem;
           font-variant-numeric: tabular-nums;
         }
         .flip-digit .digit-top {
           top: 0;
-          border-bottom: 1px solid rgba(255,255,255,0.05);
+          border-bottom: 1px solid rgba(255,255,255,0.04);
           border-radius: 3px 3px 0 0;
-          background: #1a1a2e;
+          background: #232030;
           line-height: 2.4rem;
         }
         .flip-digit .digit-bottom {
           bottom: 0;
           border-radius: 0 0 3px 3px;
-          background: #1e1f2e;
+          background: #282433;
           line-height: 0;
           display: flex;
           align-items: flex-end;

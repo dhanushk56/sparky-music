@@ -27,7 +27,7 @@ export default function InvitePage() {
           </a>
           <Link href="/" className="btn btn-secondary">Cancel</Link>
         </div>
-        <p style={{ marginTop: "2rem", color: "#808098", fontSize: "0.9rem" }}>
+        <p style={{ marginTop: "2rem", color: "var(--db-muted)", fontSize: "0.9rem" }}>
           Redirecting automatically in a moment...
         </p>
       </div>

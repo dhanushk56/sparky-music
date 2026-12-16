@@ -5,7 +5,7 @@ export default async function TermsPage() {
     <>
       <main className="main">
         <div className="policy-content">
-          <h2 style={{ color: "#e8e0d8", marginBottom: "1.5rem" }}>Terms of Service</h2>
+          <h2 style={{ color: "var(--db-text)", marginBottom: "1.5rem" }}>Terms of Service</h2>
           <p><strong>Last updated:</strong> September 2026</p>
           <p>By using Sparky Music, you agree to the following terms:</p>
           <ol>

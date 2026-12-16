@@ -65,14 +65,14 @@ function StarRating({ rating, onRatingChange, readonly = false, size = 22 }) {
           style={{
             cursor: readonly ? "default" : "pointer",
             fontSize: `${size}px`,
-            color: star <= rating ? "var(--db-gold)" : "#3a3d42",
-            transition: "color 0.4s var(--ease-smooth), transform 0.4s var(--ease-smooth)",
+            color: star <= rating ? "var(--db-gold)" : "#3b3746",
+            transition: "color 0.45s var(--ease-smooth), transform 0.45s var(--ease-smooth)",
             userSelect: "none",
             display: "inline-block",
             lineHeight: 1,
           }}
           onMouseEnter={(e) => {
-            if (!readonly) e.currentTarget.style.transform = "scale(1.15)";
+            if (!readonly) e.currentTarget.style.transform = "scale(1.1)";
           }}
           onMouseLeave={(e) => {
             if (!readonly) e.currentTarget.style.transform = "scale(1)";
@@ -681,7 +681,7 @@ export default function ReviewsPage() {
                   width: "32px",
                   height: "32px",
                   borderRadius: "50%",
-                  border: "1px solid rgba(168,85,247,0.24)",
+                  border: "1px solid rgba(183,168,214,0.2)",
                 }}
               />
               <span style={{ fontSize: "0.9rem", color: "var(--db-text)" }}>
@@ -757,7 +757,7 @@ export default function ReviewsPage() {
               {newRating === 0 && (
                 <span
                   style={{
-                    color: "#ed4245",
+                    color: "var(--db-err)",
                     fontSize: "0.8rem",
                     marginLeft: "0.5rem",
                   }}
@@ -808,7 +808,7 @@ export default function ReviewsPage() {
               margin: "0 0 1.5rem",
             }}
           >
-            <a href="/login" style={{ color: "#5865F2", fontWeight: 600 }}>
+            <a href="/login" style={{ color: "#9aa4ec", fontWeight: 600 }}>
               Log in with Discord
             </a>{" "}
             to leave your own review.
