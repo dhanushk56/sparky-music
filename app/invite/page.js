@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 
-const INVITE_URL = `https://invite.sparkybot.bond`;
+const INVITE_URL = `https://discord.com/oauth2/authorize?client_id=1579274004676612128&permissions=281474996734976&integration_type=0&scope=bot+applications.commands`;
 
 export default function InvitePage() {
   // Optional: auto-redirect after 2 seconds
