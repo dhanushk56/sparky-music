@@ -28,7 +28,7 @@ export default function Navbar() {
     <nav className="fixed top-0 inset-x-0 z-[70] px-4 sm:px-6 lg:px-8 pt-4">
       <div className="mx-auto max-w-[1240px]">
         <div className="relative rounded-[26px] glass-nav">
-          <div className="pointer-events-none absolute inset-0 rounded-[26px] bg-[radial-gradient(circle_at_15%_10%,rgba(255,215,0,0.15),transparent_44%),radial-gradient(circle_at_86%_120%,rgba(255,140,0,0.1),transparent_52%)]"></div>
+          <div className="pointer-events-none absolute inset-0 rounded-[26px] bg-[radial-gradient(circle_at_15%_10%,rgba(168,85,247,0.18),transparent_44%),radial-gradient(circle_at_86%_120%,rgba(192,38,211,0.12),transparent_52%)]"></div>
           <div className="relative h-[66px] px-4 sm:px-6 flex items-center justify-between">
             <Link className="flex items-center gap-2.5 min-w-0" href="/">
               <div className="h-[34px] w-[34px] rounded-full bg-gradient-to-br from-gold-primary to-gold-secondary flex items-center justify-center text-black font-orbitron font-black text-lg">
@@ -114,7 +114,7 @@ function AccountControl({ user, loading, mobile = false }) {
   if (!user) {
     return (
       <Link
-        className={`${mobile ? "flex w-full" : "inline-flex"} items-center justify-center rounded-xl bg-gold-primary px-5 py-2.5 text-sm font-semibold text-black shadow-[0_8px_24px_rgba(255,215,0,0.4)] hover:bg-[#FFC700] hover:-translate-y-0.5 transition-all duration-300`}
+        className={`${mobile ? "flex w-full" : "inline-flex"} items-center justify-center rounded-xl bg-gold-primary px-5 py-2.5 text-sm font-semibold text-black shadow-[0_8px_24px_rgba(168,85,247,0.4)] hover:bg-purple-400 hover:-translate-y-0.5 transition-all duration-500`}
         href="/login"
       >
         Login

@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import ScrollReveal from "@/components/ScrollReveal";
 
 export default function HomePage() {
   const [stats, setStats] = useState({ servers: 0, users: 0 });
@@ -32,7 +31,6 @@ export default function HomePage() {
 
   return (
     <div className="landing-root">
-      <ScrollReveal />
       {/* ==================== HERO ==================== */}
       <section className="min-h-screen flex items-center justify-center relative overflow-hidden bg-[#050507]">
         <div className="absolute inset-0 bg-gradient-to-br from-gold-primary/5 via-dark-bg to-gold-secondary/[0.03]"></div>
@@ -101,10 +99,10 @@ export default function HomePage() {
 
       {/* ==================== CORE CAPABILITIES ==================== */}
       <section className="pt-24 pb-12 relative overflow-hidden bg-black">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,215,0,0.05)_0%,transparent_50%)]"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(168,85,247,0.08)_0%,transparent_50%)]"></div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-20">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-primary/10 border border-gold-primary/20 text-gold-primary font-mono text-sm mb-6 uppercase tracking-widest shadow-[0_0_20px_rgba(255,215,0,0.15)]">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-primary/10 border border-gold-primary/20 text-gold-primary font-mono text-sm mb-6 uppercase tracking-widest shadow-[0_0_20px_rgba(168,85,247,0.2)]">
               <i className="fas fa-bolt"></i> Core Capabilities
             </div>
             <h2 className="text-3xl lg:text-4xl font-orbitron font-bold mb-6 text-white">
@@ -157,7 +155,7 @@ export default function HomePage() {
               { icon: "fa-bolt", title: "Setup in Minutes", desc: "Invite the bot, join a voice channel and use /play." },
               { icon: "fa-crown", title: "Optional Premium", desc: "Everything core is free; premium adds 24/7, autoplay and more channels." },
             ].map((item, i) => (
-              <div key={i} className="relative group">
+              <div key={i} className="relative group scroll-reveal-card">
                 <div className="relative bg-black/40 backdrop-blur-2xl border border-gold-primary/20 rounded-2xl p-8 transition-all duration-500 group-hover:border-gold-primary/40 group-hover:-translate-y-1">
                   <div className="w-11 h-11 rounded-xl bg-gold-primary/10 border border-gold-primary/20 flex items-center justify-center mb-4"><i className={`fas ${item.icon} text-gold-primary text-lg`}></i></div>
                   <h3 className="text-xl font-orbitron font-bold text-white mb-3">{item.title}</h3>
@@ -178,19 +176,19 @@ export default function HomePage() {
       <section className="py-16 relative bg-[#03060a] border-t border-white/[0.02]">
         <div className="container mx-auto px-4 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto text-center">
-            <div className="relative group">
+            <div className="relative group scroll-reveal-card">
               <div className="bg-black/40 backdrop-blur-2xl border border-gold-primary/20 rounded-2xl p-8 group-hover:border-gold-primary/40 transition-all duration-500">
                 <div className="text-3xl font-orbitron font-bold text-gold-primary mb-2">{stats.servers || 0}</div>
                 <p className="text-gray-400 text-sm uppercase tracking-wider">Active Servers</p>
               </div>
             </div>
-            <div className="relative group">
+            <div className="relative group scroll-reveal-card">
               <div className="bg-black/40 backdrop-blur-2xl border border-gold-primary/20 rounded-2xl p-8 group-hover:border-gold-primary/40 transition-all duration-500">
                 <div className="text-3xl font-orbitron font-bold text-gold-primary mb-2">{stats.users || 0}</div>
                 <p className="text-gray-400 text-sm uppercase tracking-wider">Global Users</p>
               </div>
             </div>
-            <div className="relative group">
+            <div className="relative group scroll-reveal-card">
               <div className="bg-black/40 backdrop-blur-2xl border border-gold-primary/20 rounded-2xl p-8 group-hover:border-gold-primary/40 transition-all duration-500">
                 <div className="text-3xl font-orbitron font-bold text-gold-primary mb-2">99.9%</div>
                 <p className="text-gray-400 text-sm uppercase tracking-wider">System Uptime</p>
@@ -202,7 +200,7 @@ export default function HomePage() {
 
       {/* ==================== FINAL CTA ==================== */}
       <section className="py-24 relative overflow-hidden bg-[#050507] border-t border-white/[0.02]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,215,0,0.05)_0%,transparent_60%)] pointer-events-none"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.08)_0%,transparent_60%)] pointer-events-none"></div>
         <div className="container mx-auto px-4 relative z-10 text-center">
           <div className="mb-10 inline-block relative group">
                         <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-gold-primary to-gold-secondary flex items-center justify-center text-black font-orbitron font-bold text-3xl z-10">

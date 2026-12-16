@@ -65,8 +65,8 @@ function StarRating({ rating, onRatingChange, readonly = false, size = 22 }) {
           style={{
             cursor: readonly ? "default" : "pointer",
             fontSize: `${size}px`,
-            color: star <= rating ? "#FFD700" : "#3a3d42",
-            transition: "color 0.15s ease, transform 0.15s ease",
+            color: star <= rating ? "var(--db-gold)" : "#3a3d42",
+            transition: "color 0.4s var(--ease-smooth), transform 0.4s var(--ease-smooth)",
             userSelect: "none",
             display: "inline-block",
             lineHeight: 1,
@@ -681,7 +681,7 @@ export default function ReviewsPage() {
                   width: "32px",
                   height: "32px",
                   borderRadius: "50%",
-                  border: "1px solid rgba(255,215,0,0.2)",
+                  border: "1px solid rgba(168,85,247,0.24)",
                 }}
               />
               <span style={{ fontSize: "0.9rem", color: "var(--db-text)" }}>
@@ -726,7 +726,7 @@ export default function ReviewsPage() {
               padding: "0.75rem",
               marginBottom: "1rem",
               textAlign: "center",
-              color: "#FFD700",
+              color: "var(--db-gold)",
             }}
           >
             Migrating your old reviews to the new system...
