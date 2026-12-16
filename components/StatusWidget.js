@@ -14,8 +14,9 @@ export default function StatusWidget() {
         if (!res.ok) throw new Error("bad status");
         const data = await res.json();
         if (!cancelled) {
+          const isOnline = data.online === true || data.status === "online";
           setStatus({
-            state: data.online ? "online" : "offline",
+            state: isOnline ? "online" : "offline",
             servers: data.servers ?? "--",
             users: data.users ?? "--",
             uptime: data.uptime ?? "--",
