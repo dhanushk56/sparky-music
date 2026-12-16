@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 // Replace with your actual support server invite
-const SUPPORT_SERVER = "https://support.sparkybot.bond";
-const EMAIL = "dhanushkarri0@gmail.com";
+const SUPPORT_SERVER = "";
+const EMAIL = "";
 
 export default function SupportPage() {
   return (
