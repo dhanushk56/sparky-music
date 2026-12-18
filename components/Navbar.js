@@ -11,16 +11,23 @@ const NAV_LINKS = [
   { href: "/premium", label: "Premium" },
   { href: "/reviews", label: "Reviews" },
   { href: "/partners", label: "Partners" },
+];
+
+const LEGAL_LINKS = [
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
   { href: "/support", label: "Support" },
 ];
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [legalOpen, setLegalOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [loadingUser, setLoadingUser] = useState(true);
   const pathname = usePathname();
   const menuRef = useRef(null);
   const buttonRef = useRef(null);
+  const legalRef = useRef(null);
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -32,7 +39,20 @@ export default function Navbar() {
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    setLegalOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!legalOpen) return;
+
+    const handlePointerDown = (event) => {
+      if (legalRef.current?.contains(event.target)) return;
+      setLegalOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [legalOpen]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -72,6 +92,48 @@ export default function Navbar() {
                   {link.label}
                 </Link>
               ))}
+              <div ref={legalRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setLegalOpen((v) => !v)}
+                  aria-expanded={legalOpen}
+                  aria-haspopup="menu"
+                  className="flex items-center gap-1 px-4 py-2 rounded-xl text-sm font-semibold transition-colors duration-300 text-[#c9c4d4] hover:text-[#f4f0f9] hover:bg-white/[0.05]"
+                >
+                  Legal
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${legalOpen ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+                <div
+                  role="menu"
+                  className={`absolute right-0 top-full z-20 mt-2 w-44 rounded-2xl border border-white/10 bg-[#16131f] p-2 shadow-[0_12px_36px_rgba(0,0,0,0.32)] transition-all duration-200 ${legalOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0 pointer-events-none"}`}
+                >
+                  {LEGAL_LINKS.map((link) => (
+                    <Link
+                      key={link.href}
+                      role="menuitem"
+                      className="block px-4 py-2 rounded-xl text-sm font-semibold text-[#c9c4d4] hover:text-[#f4f0f9] hover:bg-white/[0.05] transition-colors duration-200"
+                      href={link.href}
+                      onClick={() => setLegalOpen(false)}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
@@ -99,7 +161,7 @@ export default function Navbar() {
             ref={menuRef}
             className="lg:hidden absolute top-full left-0 right-0 mt-2 rounded-[26px] bg-[#16131f] border border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.32)] overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
-              maxHeight: mobileMenuOpen ? "620px" : "0px",
+              maxHeight: mobileMenuOpen ? "760px" : "0px",
               opacity: mobileMenuOpen ? 1 : 0,
               transform: mobileMenuOpen ? "translateY(0)" : "translateY(-8px)",
               pointerEvents: mobileMenuOpen ? "auto" : "none",
@@ -116,6 +178,21 @@ export default function Navbar() {
                   {link.label}
                 </Link>
               ))}
+              <div className="mt-1 border-t border-white/10 pt-2">
+                <p className="px-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#8a8499]">
+                  Legal
+                </p>
+                {LEGAL_LINKS.map((link) => (
+                  <Link
+                    key={link.href}
+                    className="block px-4 py-2 rounded-xl text-sm font-semibold hover:bg-white/[0.05] transition-colors duration-300"
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
               <div className="mt-2">
                 <AccountControl user={user} loading={loadingUser} mobile onNavigate={() => setMobileMenuOpen(false)} />
               </div>
