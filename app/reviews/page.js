@@ -666,14 +666,7 @@ export default function ReviewsPage() {
               }}
             />
           ) : user ? (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "0.6rem",
-                flexWrap: "wrap",
-              }}
-            >
+            <div className="reviews-user-row">
               <img
                 src={buildAvatarUrl(user.id, user.avatar)}
                 alt=""
@@ -697,7 +690,7 @@ export default function ReviewsPage() {
             </div>
           ) : (
             <a
-              className="btn btn-secondary"
+              className="btn btn-secondary reviews-login-btn"
               href="/login"
               style={{
                 textDecoration: "none",
@@ -711,7 +704,7 @@ export default function ReviewsPage() {
 
           {user && (
             <button
-              className="btn btn-primary"
+              className="btn btn-primary reviews-write-btn"
               onClick={() => setShowSubmitForm(!showSubmitForm)}
             >
               {showSubmitForm ? "Cancel" : "✎ Write a Review"}
@@ -842,14 +835,7 @@ export default function ReviewsPage() {
           <h2 className="reviews-section-title" style={{ margin: 0 }}>
             All Reviews
           </h2>
-          <div
-            style={{
-              display: "flex",
-              gap: "0.6rem",
-              flexWrap: "wrap",
-              alignItems: "center",
-            }}
-          >
+          <div className="reviews-filter-controls">
             <select
               className="select-input"
               value={sortBy}

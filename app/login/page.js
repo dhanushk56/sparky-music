@@ -27,7 +27,7 @@ export default async function LoginPage({ searchParams }) {
           Sign in
         </h1>
         <p className="text-[#aaa4b8] text-sm sm:text-base mb-8">
-          Sign in with Discord to write a review for Sparky Music.
+          Sign in with Discord to write reviews and control Sparky from the dashboard.
         </p>
 
         {searchParams?.error && (

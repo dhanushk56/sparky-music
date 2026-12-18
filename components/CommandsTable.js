@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export default function CommandsTable({ commands = [] }) {
   const [module, setModule] = useState("all");
@@ -18,6 +18,12 @@ export default function CommandsTable({ commands = [] }) {
     return [{ name: "all", count: inMode.length }, ...names.map((n) => ({ name: n, count: counts[n] }))];
   }, [commands, mode]);
 
+  useEffect(() => {
+    if (module !== "all" && !modules.some((m) => m.name === module)) {
+      setModule("all");
+    }
+  }, [modules, module]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return commands
@@ -29,6 +35,25 @@ export default function CommandsTable({ commands = [] }) {
 
   return (
     <div className="commands-shell">
+      <div className="commands-mobile-select">
+        <label htmlFor="commands-module-select">Category</label>
+        <div className="commands-select-wrap">
+          <select
+            id="commands-module-select"
+            className="field-input"
+            value={module}
+            onChange={(e) => setModule(e.target.value)}
+          >
+            {modules.map((m) => (
+              <option key={m.name} value={m.name}>
+                {m.name === "all" ? "All Modules" : m.name} ({m.count})
+              </option>
+            ))}
+          </select>
+          <i className="fas fa-chevron-down" aria-hidden="true"></i>
+        </div>
+      </div>
+
       <aside className="commands-sidebar">
         {modules.map((m) => (
           <button

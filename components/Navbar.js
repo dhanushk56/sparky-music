@@ -7,6 +7,8 @@ import { useState, useEffect, useRef } from "react";
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/commands", label: "Commands" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/premium", label: "Premium" },
   { href: "/reviews", label: "Reviews" },
   { href: "/partners", label: "Partners" },
   { href: "/support", label: "Support" },
@@ -52,7 +54,7 @@ export default function Navbar() {
           <div className="pointer-events-none absolute inset-0 rounded-[26px] bg-[radial-gradient(circle_at_15%_10%,rgba(183,168,214,0.09),transparent_44%),radial-gradient(circle_at_86%_120%,rgba(140,122,180,0.06),transparent_52%)]"></div>
           <div className="relative h-[66px] px-4 sm:px-6 flex items-center justify-between">
             <Link className="flex items-center gap-2.5 min-w-0" href="/" onClick={() => setMobileMenuOpen(false)}>
-              <div className="h-[34px] w-[34px] rounded-full bg-gradient-to-br from-gold-primary to-gold-secondary flex items-center justify-center text-[#1c1726] font-orbitron font-black text-lg">
+              <div className="logo-emblem h-[34px] w-[34px] rounded-full flex items-center justify-center font-orbitron font-black text-lg">
                 S
               </div>
               <span className="text-[#f0ecf5] font-orbitron font-bold tracking-tight text-[22px] leading-none">
@@ -97,7 +99,7 @@ export default function Navbar() {
             ref={menuRef}
             className="lg:hidden absolute top-full left-0 right-0 mt-2 rounded-[26px] bg-[#16131f] border border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.32)] overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
-              maxHeight: mobileMenuOpen ? "480px" : "0px",
+              maxHeight: mobileMenuOpen ? "620px" : "0px",
               opacity: mobileMenuOpen ? 1 : 0,
               transform: mobileMenuOpen ? "translateY(0)" : "translateY(-8px)",
               pointerEvents: mobileMenuOpen ? "auto" : "none",

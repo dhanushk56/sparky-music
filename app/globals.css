@@ -23,6 +23,18 @@
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.32);
   }
+  .logo-emblem {
+    color: #f7f3ff;
+    background-color: #07050b;
+    background-image:
+      radial-gradient(circle at center, rgba(8, 6, 13, 0.62) 0%, rgba(8, 6, 13, 0.34) 48%, rgba(8, 6, 13, 0.04) 78%, transparent 100%),
+      url('/hero-emblem.png');
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.35);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
   .glass-card {
     background: rgba(24, 21, 33, 0.58);
     backdrop-filter: blur(16px);
@@ -298,6 +310,18 @@ select.field-input, .select-input { appearance: none; cursor: pointer; }
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 1.25rem;
+}
+.reviews-user-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.reviews-filter-controls {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
 }
 .reviews-section-title {
   font-family: 'Orbitron', sans-serif;
@@ -576,8 +600,35 @@ select.field-input, .select-input { appearance: none; cursor: pointer; }
 }
 
 @media (max-width: 640px) {
-  .rating-summary { flex-direction: column; align-items: stretch; text-align: center; }
+  .reviews-page { padding: 5.75rem 1rem 3rem; }
+  .reviews-hero { padding: 0.5rem 0 2rem; }
+  .reviews-hero h1 { font-size: 1.9rem; }
+  .reviews-hero p { font-size: 0.95rem; }
+  .reviews-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.7rem;
+    margin-bottom: 1.1rem;
+  }
+  .reviews-user-row { width: 100%; justify-content: space-between; }
+  .reviews-write-btn, .reviews-login-btn { width: 100%; }
+  .reviews-filter-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.6rem;
+    width: 100%;
+  }
+  .reviews-filter-controls .select-input { width: 100%; min-width: 0; }
+  .reviews-filter-controls > span { grid-column: 1 / -1; }
+  .rating-summary { flex-direction: column; align-items: stretch; text-align: center; padding: 1.2rem 1.1rem; gap: 1.25rem; }
   .reviews-featured-grid { grid-template-columns: 1fr; }
+  .reviews-featured-section { margin-bottom: 1.75rem; }
+  .review-card { padding: 1.05rem 1rem; }
+  .review-header { align-items: flex-start; gap: 0.7rem; }
+  .review-stars { padding: 0.2rem 0.42rem; }
+  .review-actions { flex-wrap: wrap; row-gap: 0.35rem; }
+  .review-edit-actions .btn, .review-reply-form-actions .btn { flex: 1; }
+  .review-reply { margin-left: 0; padding-left: 0.7rem; }
 }
 
 .reviews-skeleton { text-align: center; padding-top: 1rem; }
@@ -616,6 +667,7 @@ select.field-input, .select-input { appearance: none; cursor: pointer; }
   border-radius: 999px; padding: 0.05rem 0.5rem; min-width: 1.6rem; text-align: center;
 }
 .commands-sidebar-item.active .commands-sidebar-count { background: rgba(183,168,214,0.14); color: var(--db-gold); }
+.commands-mobile-select { display: none; }
 
 .commands-main { flex: 1; min-width: 0; }
 
@@ -691,13 +743,23 @@ select.field-input, .select-input { appearance: none; cursor: pointer; }
 .log-events-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.5rem; }
 
 @media (max-width: 780px) {
-  .commands-shell { flex-direction: column; }
-  .commands-sidebar {
-    flex-direction: row; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
-    position: static; max-height: none; width: 100%; border-right: none;
-    border-bottom: 1px solid var(--db-card-border); padding-right: 0; padding-bottom: 0.6rem;
+  .commands-shell { flex-direction: column; gap: 0.75rem; }
+  .commands-sidebar { display: none; }
+  .commands-mobile-select {
+    display: flex; flex-direction: column; gap: 0.35rem; width: 100%;
   }
-  .commands-sidebar-item { flex: 0 0 auto; white-space: nowrap; }
+  .commands-mobile-select label {
+    color: var(--db-muted); font-size: 0.78rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .commands-select-wrap { position: relative; }
+  .commands-select-wrap select {
+    width: 100%; padding-right: 2.5rem; font-weight: 600; cursor: pointer;
+  }
+  .commands-select-wrap i {
+    position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+    color: var(--db-faint); font-size: 0.8rem; pointer-events: none;
+  }
   .commands-toolbar { top: 0; flex-wrap: wrap; }
   .commands-search { flex: 1 1 100%; }
 }

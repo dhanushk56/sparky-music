@@ -50,6 +50,8 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               <li><Link className="text-[#a9a3b7] hover:text-gold-primary transition" href="/invite">Add Bot</Link></li>
               <li><Link className="text-[#a9a3b7] hover:text-gold-primary transition" href="/commands">Commands</Link></li>
+              <li><Link className="text-[#a9a3b7] hover:text-gold-primary transition" href="/dashboard">Dashboard</Link></li>
+              <li><Link className="text-[#a9a3b7] hover:text-gold-primary transition" href="/premium">Premium</Link></li>
               <li><Link className="text-[#a9a3b7] hover:text-gold-primary transition" href="/faq">FAQ</Link></li>
               <li><Link className="text-[#a9a3b7] hover:text-gold-primary transition" href="/reviews">Reviews</Link></li>
               <li><Link className="text-[#a9a3b7] hover:text-gold-primary transition" href="/partners">Partners</Link></li>
@@ -60,8 +62,8 @@ export default function Footer() {
           <div className="space-y-4">
             <h4 className="font-orbitron font-bold text-lg text-gold-primary">Legal</h4>
             <ul className="space-y-2 text-sm">
-              <li><Link className="text-[#a9a3b7] hover:text-gold-primary transition" href="/terms">Terms of Use</Link></li>
               <li><Link className="text-[#a9a3b7] hover:text-gold-primary transition" href="/privacy">Privacy Policy</Link></li>
+              <li><Link className="text-[#a9a3b7] hover:text-gold-primary transition" href="/terms">Terms of Use</Link></li>
               <li><Link className="text-[#a9a3b7] hover:text-gold-primary transition" href="/support">Contact Us</Link></li>
             </ul>
           </div>

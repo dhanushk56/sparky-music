@@ -47,7 +47,7 @@ export default function HomePage() {
             <div className="hero-content space-y-8 text-center lg:text-left">
               <div className="space-y-6">
                 <div>
-                  <div className="w-16 h-16 mx-auto lg:mx-0 mb-5 rounded-full bg-gradient-to-br from-gold-primary to-gold-secondary flex items-center justify-center text-[#1c1726] font-orbitron font-bold text-2xl">
+                  <div className="logo-emblem w-16 h-16 mx-auto lg:mx-0 mb-5 rounded-full flex items-center justify-center font-orbitron font-bold text-2xl">
                     S
                   </div>
                   <h1 className="text-5xl md:text-6xl lg:text-7xl font-orbitron font-bold mb-5 text-[#f0ecf5]">
