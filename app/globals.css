@@ -140,11 +140,11 @@
 }
 .site-bg-emblem {
   position: absolute;
-  top: 46%;
-  right: clamp(-10rem, -4vw, 0rem);
+  top: 50%;
+  right: 50%;
   width: min(78vmin, 56rem);
   aspect-ratio: 1;
-  transform: translateY(-50%);
+  transform: translate(50%, -50%);
   border-radius: 50%;
   background: #07050b url('/hero-emblem.png') center / cover no-repeat;
   filter: saturate(0.78) brightness(0.64) contrast(1.04);
