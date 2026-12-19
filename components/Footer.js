@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getUptimeLabel } from "@/lib/formatUptime";
 
 export default function Footer() {
+  const pathname = usePathname();
   const [stats, setStats] = useState({ servers: 0, users: 0, uptime: "--" });
 
   useEffect(() => {
@@ -25,6 +27,8 @@ export default function Footer() {
       cancelled = true;
     };
   }, []);
+
+  if (pathname === "/dashboard") return null;
 
   return (
     <footer className="bg-gradient-to-r from-dark-card/80 via-dark-bg/70 to-dark-card/80 border-t border-dark-border overflow-hidden relative">
