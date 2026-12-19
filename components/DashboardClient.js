@@ -14,6 +14,15 @@ function formatTime(totalSeconds) {
   return `${minutes}:${String(rest).padStart(2, "0")}`;
 }
 
+function formatTotalDuration(totalSeconds) {
+  const seconds = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  if (minutes > 0) return `${minutes} min`;
+  return `${seconds}s`;
+}
+
 function GuildIcon({ guild, className = "h-9 w-9 text-sm" }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -155,9 +164,28 @@ export default function DashboardClient() {
   const [searchResults, setSearchResults] = useState([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState("");
+  const [suggestions, setSuggestions] = useState([]);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
+  const [suggestionIndex, setSuggestionIndex] = useState(-1);
+  const [playlists, setPlaylists] = useState([]);
+  const [playlistLimits, setPlaylistLimits] = useState({ maxPlaylists: 3, maxTracks: 100 });
+  const [playlistsLoading, setPlaylistsLoading] = useState(false);
+  const [playlistsError, setPlaylistsError] = useState("");
+  const [playlistNotice, setPlaylistNotice] = useState("");
+  const [playlistAction, setPlaylistAction] = useState(null);
+  const [playlistsTick, setPlaylistsTick] = useState(0);
+  const [expandedPlaylist, setExpandedPlaylist] = useState(null);
+  const [playlistFormOpen, setPlaylistFormOpen] = useState(false);
+  const [newPlaylistName, setNewPlaylistName] = useState("");
+  const [newPlaylistUrl, setNewPlaylistUrl] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [activeSection, setActiveSection] = useState("search");
   const [playLoading, setPlayLoading] = useState(null);
   const [mounted, setMounted] = useState(false);
   const selectorRef = useRef(null);
+  const searchBoxRef = useRef(null);
+  const suggestionCacheRef = useRef(new Map());
 
   useEffect(() => {
     setMounted(true);
@@ -216,7 +244,31 @@ export default function DashboardClient() {
     setSearchResults([]);
     setSearchError("");
     setSearchQuery("");
+    setSuggestions([]);
+    setSuggestionsOpen(false);
+    setSuggestionsLoading(false);
+    setSuggestionIndex(-1);
+    setPlaylists([]);
+    setPlaylistsError("");
+    setPlaylistNotice("");
+    setExpandedPlaylist(null);
+    setPlaylistFormOpen(false);
+    setNewPlaylistName("");
+    setNewPlaylistUrl("");
+    setDeleteTarget(null);
+    suggestionCacheRef.current = new Map();
   }, [selectedId]);
+
+  useEffect(() => {
+    const handlePointerDown = (event) => {
+      if (!searchBoxRef.current?.contains(event.target)) {
+        setSuggestionsOpen(false);
+        setSuggestionIndex(-1);
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, []);
 
   useEffect(() => {
     if (!selectedId || !data) {
@@ -262,6 +314,136 @@ export default function DashboardClient() {
       clearInterval(timer);
     };
   }, [selectedId, refreshTick, data]);
+
+  useEffect(() => {
+    if (!selectedId || !data) {
+      setPlaylists([]);
+      setPlaylistsLoading(false);
+      setPlaylistsError("");
+      return;
+    }
+
+    let cancelled = false;
+    const loadPlaylists = async () => {
+      setPlaylistsLoading(true);
+      setPlaylistsError("");
+      try {
+        const params = new URLSearchParams({ guildId: selectedId });
+        const res = await fetch(`/api/dashboard/playlists?${params.toString()}`, { cache: "no-store" });
+        const json = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        if (res.status === 401) {
+          setNeedsLogin(true);
+          setLoginNotice(json.error || "");
+          setData(null);
+          return;
+        }
+        if (!res.ok) {
+          setPlaylistsError(json.error || "Could not load your playlists.");
+          return;
+        }
+        if (Array.isArray(json.playlists)) setPlaylists(json.playlists);
+        if (json.limits) {
+          setPlaylistLimits({
+            maxPlaylists: Number(json.limits.maxPlaylists) || 3,
+            maxTracks: Number(json.limits.maxTracks) || 100,
+          });
+        }
+      } catch {
+        if (!cancelled) setPlaylistsError("Could not load your playlists.");
+      } finally {
+        if (!cancelled) setPlaylistsLoading(false);
+      }
+    };
+
+    loadPlaylists();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId, data, playlistsTick]);
+
+  useEffect(() => {
+    const value = searchQuery.trim();
+    const isLink = /^https?:\/\//i.test(value);
+    if (!selectedId || !data || value.length < 3 || isLink) {
+      setSuggestions([]);
+      setSuggestionsLoading(false);
+      setSuggestionsOpen(false);
+      setSuggestionIndex(-1);
+      return;
+    }
+
+    const cacheKey = `${selectedId}:${value.toLowerCase()}`;
+    const cached = suggestionCacheRef.current.get(cacheKey);
+    if (cached) {
+      setSuggestions(cached);
+      setSuggestionsLoading(false);
+      setSuggestionsOpen(cached.length > 0);
+      setSuggestionIndex(-1);
+      return;
+    }
+
+    let cancelled = false;
+    const controller = new AbortController();
+    setSuggestions([]);
+    setSuggestionsLoading(false);
+    setSuggestionsOpen(false);
+    setSuggestionIndex(-1);
+
+    const timer = setTimeout(async () => {
+      if (cancelled) return;
+      setSuggestionsLoading(true);
+      setSuggestionsOpen(true);
+      try {
+        const params = new URLSearchParams({ guildId: selectedId, q: value });
+        const res = await fetch(`/api/dashboard/search?${params.toString()}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const json = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        if (res.status === 401) {
+          setNeedsLogin(true);
+          setLoginNotice(json.error || "");
+          setData(null);
+          return;
+        }
+        if (!res.ok) {
+          setSuggestions([]);
+          setSuggestionsOpen(false);
+          return;
+        }
+        const results = (Array.isArray(json.results) ? json.results : []).slice(0, 8);
+        suggestionCacheRef.current.set(cacheKey, results);
+        if (suggestionCacheRef.current.size > 30) {
+          const oldestKey = suggestionCacheRef.current.keys().next().value;
+          suggestionCacheRef.current.delete(oldestKey);
+        }
+        setSuggestions(results);
+        setSuggestionsOpen(results.length > 0);
+        setSuggestionIndex(-1);
+      } catch (error) {
+        if (!cancelled && error?.name !== "AbortError") {
+          setSuggestions([]);
+          setSuggestionsOpen(false);
+        }
+      } finally {
+        if (!cancelled) setSuggestionsLoading(false);
+      }
+    }, 500);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery, selectedId, data]);
+
+  useEffect(() => {
+    if (!playlistNotice) return;
+    const timer = setTimeout(() => setPlaylistNotice(""), 4000);
+    return () => clearTimeout(timer);
+  }, [playlistNotice]);
 
   const shared = data?.shared || [];
   const manageable = data?.manageable || [];
@@ -341,16 +523,48 @@ export default function DashboardClient() {
       }
       if (!res.ok) {
         setSearchError(json.error || "Could not start that song.");
+        setSuggestionsOpen(false);
         return;
       }
       setSearchQuery("");
       setSearchResults([]);
+      setSuggestions([]);
+      setSuggestionsOpen(false);
+      setSuggestionIndex(-1);
       setSearchError("");
       setRefreshTick((value) => value + 1);
     } catch {
       setSearchError("Could not reach the bot. Try again.");
+      setSuggestionsOpen(false);
     } finally {
       setPlayLoading(null);
+    }
+  };
+
+  const handleSearchKeyDown = (event) => {
+    if (event.key === "ArrowDown") {
+      if (suggestions.length === 0) return;
+      event.preventDefault();
+      setSuggestionsOpen(true);
+      setSuggestionIndex((current) => (current + 1) % suggestions.length);
+    } else if (event.key === "ArrowUp") {
+      if (suggestions.length === 0) return;
+      event.preventDefault();
+      setSuggestionsOpen(true);
+      setSuggestionIndex((current) => (current <= 0 ? suggestions.length - 1 : current - 1));
+    } else if (event.key === "Escape") {
+      setSuggestionsOpen(false);
+      setSuggestionIndex(-1);
+    } else if (
+      event.key === "Enter" &&
+      suggestionsOpen &&
+      suggestionIndex >= 0 &&
+      suggestions[suggestionIndex] &&
+      !playLoading
+    ) {
+      event.preventDefault();
+      const result = suggestions[suggestionIndex];
+      playTrackResult(result, `suggestion-${suggestionIndex}`);
     }
   };
 
@@ -358,6 +572,8 @@ export default function DashboardClient() {
     event.preventDefault();
     const value = searchQuery.trim();
     if (!value || !selectedId || searchLoading || playLoading) return;
+    setSuggestionsOpen(false);
+    setSuggestionIndex(-1);
     if (/^https?:\/\//i.test(value)) {
       await playQuery(value, "link");
       return;
@@ -389,9 +605,121 @@ export default function DashboardClient() {
     }
   };
 
-  const playSearchResult = (result, index) => {
+  const playTrackResult = (result, targetKey) => {
     const query = result.uri || `${result.title} ${result.author || ""}`.trim();
-    playQuery(query, `result-${index}`);
+    playQuery(query, targetKey);
+  };
+
+  const applyPlaylistsPayload = (json) => {
+    if (Array.isArray(json?.playlists)) setPlaylists(json.playlists);
+    if (json?.limits) {
+      setPlaylistLimits({
+        maxPlaylists: Number(json.limits.maxPlaylists) || 3,
+        maxTracks: Number(json.limits.maxTracks) || 100,
+      });
+    }
+  };
+
+  const runPlaylistAction = async (action, payload, targetKey, successMessage = "") => {
+    if (!selectedId || playlistAction) return null;
+    setPlaylistAction(targetKey);
+    setPlaylistsError("");
+    setPlaylistNotice("");
+    try {
+      const res = await fetch("/api/dashboard/playlists", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ guildId: selectedId, action, ...payload }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        handleUnauthorized(json);
+        return null;
+      }
+      if (!res.ok) {
+        setPlaylistsError(json.error || "Could not update your playlists.");
+        return null;
+      }
+      applyPlaylistsPayload(json);
+      if (json.player) {
+        setPlayer(json.player);
+        setPosition(Math.max(0, Number(json.player.position) || 0));
+        setPlayerError("");
+      }
+      if (action === "play") setRefreshTick((value) => value + 1);
+      if (successMessage) setPlaylistNotice(successMessage);
+      return json;
+    } catch {
+      setPlaylistsError("Could not reach the bot. Try again.");
+      return null;
+    } finally {
+      setPlaylistAction(null);
+    }
+  };
+
+  const handleCreatePlaylist = async (event) => {
+    event.preventDefault();
+    const name = newPlaylistName.trim();
+    const url = newPlaylistUrl.trim();
+    if (!name || playlistAction) return;
+    if (playlists.length >= playlistLimits.maxPlaylists) {
+      setPlaylistsError(`You can keep up to ${playlistLimits.maxPlaylists} playlists. Delete one first.`);
+      return;
+    }
+    const action = url ? "import" : "create";
+    const result = await runPlaylistAction(action, { name, url: url || undefined }, `${action}:${name}`);
+    if (!result) return;
+    const created = (Array.isArray(result.playlists) ? result.playlists : []).find(
+      (item) => item.name.toLowerCase() === name.toLowerCase()
+    );
+    setPlaylistFormOpen(false);
+    setNewPlaylistName("");
+    setNewPlaylistUrl("");
+    if (action === "import") {
+      setPlaylistNotice(
+        created
+          ? `Imported "${created.name}" with ${created.trackCount} ${created.trackCount === 1 ? "song" : "songs"}.`
+          : `Imported "${name}".`
+      );
+      if (created) setExpandedPlaylist(created.name);
+    } else {
+      setPlaylistNotice(`Created playlist "${name}".`);
+      setExpandedPlaylist(created?.name || name);
+    }
+  };
+
+  const handlePlayPlaylist = async (playlist) => {
+    if (playlistAction) return;
+    if (playlist.trackCount === 0) {
+      setPlaylistsError(`"${playlist.name}" is empty. Add the current song or import songs first.`);
+      return;
+    }
+    await runPlaylistAction("play", { name: playlist.name }, `play:${playlist.name}`, `Playing "${playlist.name}".`);
+  };
+
+  const handleDeletePlaylist = async (name) => {
+    const result = await runPlaylistAction("delete", { name }, `delete:${name}`, `Deleted playlist "${name}".`);
+    if (!result) return;
+    setDeleteTarget(null);
+    setExpandedPlaylist((current) => (current === name ? null : current));
+  };
+
+  const handleAddCurrentTrack = async (playlist) => {
+    await runPlaylistAction(
+      "add_current",
+      { name: playlist.name },
+      `add:${playlist.name}`,
+      `Added the current song to "${playlist.name}".`
+    );
+  };
+
+  const handleRemovePlaylistTrack = async (playlist, position) => {
+    await runPlaylistAction(
+      "remove_track",
+      { name: playlist.name, position },
+      `remove:${playlist.name}:${position}`,
+      `Removed the song from "${playlist.name}".`
+    );
   };
 
   if (loading) {
@@ -434,6 +762,10 @@ export default function DashboardClient() {
   const isPaused = Boolean(player?.paused);
   const canPauseResume = Boolean(track) && Boolean(player?.connected || player?.playing || isPaused);
   const canSkip = Boolean(track) && Boolean(player?.playing || isPaused);
+  const newPlaylistMode = newPlaylistUrl.trim() ? "import" : "create";
+  const creatingPlaylist =
+    Boolean(playlistAction) && playlistAction === `${newPlaylistMode}:${newPlaylistName.trim()}`;
+  const playlistAtLimit = playlists.length >= playlistLimits.maxPlaylists;
 
   return (
     <>
@@ -568,16 +900,47 @@ export default function DashboardClient() {
             </div>
 
             <nav className="mt-5 hidden space-y-1.5 lg:block" aria-label="Player sections">
-              <div className="flex items-center gap-3 rounded-xl border border-gold-primary/20 bg-gold-primary/10 px-3 py-2.5 text-sm font-semibold text-gold-primary">
-                <i className="fas fa-list-ul w-4 text-center" aria-hidden="true"></i>
-                Queue
-              </div>
               <a
                 href="#search"
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#a9a3b7] transition-colors hover:bg-white/[0.05] hover:text-[#ece8f2]"
+                onClick={() => setActiveSection("search")}
+                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors ${
+                  activeSection === "search"
+                    ? "border-gold-primary/20 bg-gold-primary/10 text-gold-primary"
+                    : "border-transparent text-[#a9a3b7] hover:bg-white/[0.05] hover:text-[#ece8f2]"
+                }`}
               >
                 <i className="fas fa-magnifying-glass w-4 text-center" aria-hidden="true"></i>
                 Search
+              </a>
+              <a
+                href="#queue"
+                onClick={() => setActiveSection("queue")}
+                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors ${
+                  activeSection === "queue"
+                    ? "border-gold-primary/20 bg-gold-primary/10 text-gold-primary"
+                    : "border-transparent text-[#a9a3b7] hover:bg-white/[0.05] hover:text-[#ece8f2]"
+                }`}
+              >
+                <i className="fas fa-list-ul w-4 text-center" aria-hidden="true"></i>
+                Queue
+                <span className="ml-auto rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold">
+                  {queueLength}
+                </span>
+              </a>
+              <a
+                href="#playlists"
+                onClick={() => setActiveSection("playlists")}
+                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors ${
+                  activeSection === "playlists"
+                    ? "border-gold-primary/20 bg-gold-primary/10 text-gold-primary"
+                    : "border-transparent text-[#a9a3b7] hover:bg-white/[0.05] hover:text-[#ece8f2]"
+                }`}
+              >
+                <i className="fas fa-folder-open w-4 text-center" aria-hidden="true"></i>
+                Playlists
+                <span className="ml-auto rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold">
+                  {playlists.length}
+                </span>
               </a>
             </nav>
 
@@ -660,9 +1023,9 @@ export default function DashboardClient() {
               </section>
             ) : (
               <div className="space-y-4">
-                <section id="search" className="glass-card rounded-[1.5rem] p-4 sm:p-5">
+                <section id="search" className="glass-card relative z-30 scroll-mt-24 rounded-[1.5rem] p-4 sm:p-5">
                   <form onSubmit={handleSearch} className="flex flex-col gap-2.5 sm:flex-row">
-                    <div className="relative min-w-0 flex-1">
+                    <div className="relative min-w-0 flex-1" ref={searchBoxRef}>
                       <i
                         className="fas fa-magnifying-glass pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#8a8499]"
                         aria-hidden="true"
@@ -672,20 +1035,124 @@ export default function DashboardClient() {
                         className="field-input w-full py-3 pl-10"
                         placeholder="Search songs, artists, or paste a link..."
                         value={searchQuery}
-                        onChange={(event) => setSearchQuery(event.target.value)}
+                        onChange={(event) => {
+                          setSearchQuery(event.target.value);
+                          setSuggestionIndex(-1);
+                          setSearchError("");
+                        }}
+                        onKeyDown={handleSearchKeyDown}
+                        onFocus={() => {
+                          const trimmed = searchQuery.trim();
+                          if (trimmed.length >= 3 && !/^https?:\/\//i.test(trimmed) && suggestions.length > 0) {
+                            setSuggestionsOpen(true);
+                          }
+                        }}
                         disabled={searchLoading || Boolean(playLoading)}
+                        autoComplete="off"
+                        role="combobox"
                         aria-label="Search songs or paste a link"
+                        aria-autocomplete="list"
+                        aria-expanded={suggestionsOpen && (suggestions.length > 0 || suggestionsLoading)}
+                        aria-controls="search-suggestions"
+                        aria-activedescendant={
+                          suggestionsOpen && suggestionIndex >= 0
+                            ? `search-suggestion-${suggestionIndex}`
+                            : undefined
+                        }
                       />
+                      {suggestionsOpen && (suggestionsLoading || suggestions.length > 0) && (
+                        <div
+                          id="search-suggestions"
+                          role="listbox"
+                          aria-label="Song suggestions"
+                          className="dropdown-panel absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-white/10 bg-[#17141f] shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
+                        >
+                          <div className="flex items-center justify-between gap-3 border-b border-white/5 px-3 py-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8a8499]">
+                              Song suggestions
+                            </span>
+                            {suggestionsLoading ? (
+                              <span className="inline-flex items-center gap-1.5 text-[11px] text-gold-primary">
+                                <i className="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                                Searching
+                              </span>
+                            ) : (
+                              <span className="text-[11px] text-[#777185]">Enter for all results</span>
+                            )}
+                          </div>
+                          {suggestionsLoading && suggestions.length === 0 ? (
+                            <div className="flex items-center gap-2 px-3 py-4 text-xs text-[#8a8499]">
+                              <i className="fas fa-spinner fa-spin text-gold-primary" aria-hidden="true"></i>
+                              Finding matching songs...
+                            </div>
+                          ) : (
+                            <div className="max-h-[320px] overflow-y-auto p-1.5">
+                              {suggestions.map((result, index) => {
+                                const key = `suggestion-${index}`;
+                                const busy = playLoading === key;
+                                const active = index === suggestionIndex;
+                                return (
+                                  <button
+                                    key={`${result.uri || result.title}-${index}`}
+                                    id={`search-suggestion-${index}`}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={active}
+                                    disabled={Boolean(playLoading)}
+                                    onMouseEnter={() => setSuggestionIndex(index)}
+                                    onClick={() => playTrackResult(result, key)}
+                                    className={`flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                                      active ? "bg-gold-primary/10" : "hover:bg-white/[0.05]"
+                                    }`}
+                                  >
+                                    <TrackArt
+                                      src={result.thumbnail}
+                                      className="h-10 w-10 rounded-lg"
+                                      iconClass="text-xs"
+                                    />
+                                    <span className="min-w-0 flex-1">
+                                      <span
+                                        className={`block truncate text-sm font-semibold ${
+                                          active ? "text-gold-primary" : "text-[#f0ecf5]"
+                                        }`}
+                                      >
+                                        {result.title}
+                                      </span>
+                                      <span className="block truncate text-xs text-[#8a8499]">
+                                        {result.author}
+                                        {result.duration > 0 ? ` · ${formatTime(result.duration)}` : ""}
+                                      </span>
+                                    </span>
+                                    <span
+                                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] ${
+                                        active
+                                          ? "bg-gold-primary text-[#1c1726]"
+                                          : "border border-white/10 bg-white/[0.04] text-[#a9a3b7]"
+                                      }`}
+                                    >
+                                      {busy ? (
+                                        <i className="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                                      ) : (
+                                        <i className="fas fa-play" aria-hidden="true"></i>
+                                      )}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                     <button
                       type="submit"
                       className="btn btn-primary inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap !py-3 disabled:cursor-not-allowed disabled:opacity-45"
                       disabled={!searchQuery.trim() || searchLoading || Boolean(playLoading)}
                     >
-                      {searchLoading || playLoading === "link" ? (
+                      {searchLoading || Boolean(playLoading) ? (
                         <>
                           <i className="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                          {playLoading === "link" ? "Starting..." : "Searching..."}
+                          {searchLoading ? "Searching..." : "Starting..."}
                         </>
                       ) : (
                         <>
@@ -696,7 +1163,7 @@ export default function DashboardClient() {
                     </button>
                   </form>
                   <p className="mt-2 text-xs leading-relaxed text-[#8a8499]">
-                    Join a voice channel in Discord first. Sparky joins you and starts playing.
+                    Type a song name for suggestions, or paste a link. Join a voice channel in Discord first; Sparky joins you and starts playing.
                   </p>
 
                   {searchError && (
@@ -752,7 +1219,7 @@ export default function DashboardClient() {
                               </div>
                               <button
                                 type="button"
-                                onClick={() => playSearchResult(result, index)}
+                                onClick={() => playTrackResult(result, key)}
                                 disabled={Boolean(playLoading)}
                                 className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gold-primary px-3.5 text-xs font-bold text-[#1c1726] transition hover:bg-[#c8bae1] disabled:cursor-not-allowed disabled:opacity-45"
                               >
@@ -787,7 +1254,7 @@ export default function DashboardClient() {
                   </div>
                 )}
 
-                <section className="glass-card rounded-[1.75rem] p-4 sm:p-6">
+                <section id="queue" className="glass-card scroll-mt-24 rounded-[1.75rem] p-4 sm:p-6">
                   <div className="mb-4 flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <h2 className="font-orbitron text-lg font-bold text-[#f0ecf5]">Queue</h2>
@@ -841,6 +1308,412 @@ export default function DashboardClient() {
                         </li>
                       ))}
                     </ol>
+                  )}
+                </section>
+
+                <section id="playlists" className="glass-card scroll-mt-24 rounded-[1.75rem] p-4 sm:p-6">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <h2 className="font-orbitron text-lg font-bold text-[#f0ecf5]">Playlists</h2>
+                      <span className="rounded-full border border-gold-primary/20 bg-gold-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-gold-primary">
+                        {playlists.length}/{playlistLimits.maxPlaylists}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPlaylistFormOpen((value) => !value);
+                        setDeleteTarget(null);
+                        setPlaylistsError("");
+                      }}
+                      disabled={playlistsLoading}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-gold-primary/25 bg-gold-primary/10 px-3.5 py-2 text-xs font-semibold text-gold-primary transition-colors hover:bg-gold-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <i className={`fas ${playlistFormOpen ? "fa-xmark" : "fa-plus"}`} aria-hidden="true"></i>
+                      {playlistFormOpen ? "Close" : "New playlist"}
+                    </button>
+                  </div>
+                  <p className="mb-4 text-xs leading-relaxed text-[#8a8499]">
+                    Saved to your Discord account. Keep up to {playlistLimits.maxPlaylists} playlists with {playlistLimits.maxTracks} songs each.
+                  </p>
+
+                  {playlistFormOpen && (
+                    <form
+                      onSubmit={handleCreatePlaylist}
+                      className="mb-4 rounded-2xl border border-white/10 bg-white/[0.025] p-3.5 sm:p-4"
+                    >
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="playlist-name"
+                            className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#8a8499]"
+                          >
+                            Playlist name
+                          </label>
+                          <input
+                            id="playlist-name"
+                            type="text"
+                            className="field-input w-full"
+                            placeholder="e.g. Late night"
+                            maxLength={50}
+                            value={newPlaylistName}
+                            onChange={(event) => setNewPlaylistName(event.target.value)}
+                            disabled={Boolean(playlistAction)}
+                            autoComplete="off"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="playlist-url"
+                            className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#8a8499]"
+                          >
+                            YouTube playlist link (optional)
+                          </label>
+                          <input
+                            id="playlist-url"
+                            type="url"
+                            className="field-input w-full"
+                            placeholder="https://www.youtube.com/playlist?list=..."
+                            maxLength={500}
+                            value={newPlaylistUrl}
+                            onChange={(event) => setNewPlaylistUrl(event.target.value)}
+                            disabled={Boolean(playlistAction)}
+                            inputMode="url"
+                            autoComplete="off"
+                          />
+                        </div>
+                      </div>
+                      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-[11px] leading-relaxed text-[#777185]">
+                          Leave the link empty to create an empty playlist. Add songs from the now-playing track or import a YouTube playlist.
+                        </p>
+                        <button
+                          type="submit"
+                          disabled={!newPlaylistName.trim() || Boolean(playlistAction) || playlistAtLimit}
+                          className="btn btn-primary inline-flex shrink-0 items-center justify-center gap-2 !px-5 !py-2 text-xs disabled:cursor-not-allowed disabled:opacity-45"
+                        >
+                          {creatingPlaylist ? (
+                            <>
+                              <i className="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                              {newPlaylistMode === "import" ? "Importing..." : "Creating..."}
+                            </>
+                          ) : (
+                            <>
+                              <i
+                                className={`fas ${newPlaylistMode === "import" ? "fa-link" : "fa-plus"}`}
+                                aria-hidden="true"
+                              ></i>
+                              {newPlaylistMode === "import" ? "Import playlist" : "Create playlist"}
+                            </>
+                          )}
+                        </button>
+                      </div>
+                      {playlistAtLimit && (
+                        <p className="mt-2 text-xs text-[#d9c08f]">
+                          Playlist limit reached. Delete a playlist to make a new one.
+                        </p>
+                      )}
+                    </form>
+                  )}
+
+                  {playlistsError && (
+                    <div
+                      role="alert"
+                      className="mb-3 flex items-start justify-between gap-3 rounded-xl border border-red-400/25 bg-red-400/10 px-3.5 py-2.5 text-xs text-red-200"
+                    >
+                      <span className="min-w-0 leading-relaxed">{playlistsError}</span>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPlaylistsError("");
+                            setPlaylistsTick((value) => value + 1);
+                          }}
+                          className="rounded-lg border border-red-300/25 px-2.5 py-1 text-[11px] font-semibold hover:bg-red-400/10"
+                        >
+                          Retry
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPlaylistsError("")}
+                          aria-label="Dismiss playlist error"
+                          className="rounded-lg px-2 py-1 text-[11px] font-semibold hover:bg-red-400/10"
+                        >
+                          Dismiss
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {playlistNotice && (
+                    <div
+                      role="status"
+                      className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-[#8fc7a3]/25 bg-[#8fc7a3]/10 px-3.5 py-2.5 text-xs text-[#c8e6d2]"
+                    >
+                      <span className="min-w-0 leading-relaxed">{playlistNotice}</span>
+                      <button
+                        type="button"
+                        onClick={() => setPlaylistNotice("")}
+                        aria-label="Dismiss playlist message"
+                        className="shrink-0 rounded-lg px-2 py-1 text-[11px] font-semibold hover:bg-white/[0.06]"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  )}
+
+                  {playlistsLoading ? (
+                    <div className="space-y-2.5">
+                      {[0, 1].map((item) => (
+                        <div
+                          key={item}
+                          className="h-[68px] animate-pulse rounded-2xl border border-white/5 bg-white/[0.03]"
+                        ></div>
+                      ))}
+                    </div>
+                  ) : playlists.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.015] px-4 py-8 text-center">
+                      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-gold-primary/20 bg-gold-primary/[0.08]">
+                        <i className="fas fa-folder-open text-lg text-gold-primary" aria-hidden="true"></i>
+                      </div>
+                      <p className="text-sm font-semibold text-[#ece8f2]">No playlists yet</p>
+                      <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-[#8a8499]">
+                        Create a playlist above, or import a YouTube playlist link.
+                      </p>
+                      {!playlistFormOpen && (
+                        <button
+                          type="button"
+                          onClick={() => setPlaylistFormOpen(true)}
+                          className="btn btn-secondary mt-4 !px-5 !py-2 text-xs"
+                        >
+                          <i className="fas fa-plus" aria-hidden="true"></i>
+                          New playlist
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {playlists.map((playlist) => {
+                        const expanded = expandedPlaylist === playlist.name;
+                        const playing = playlistAction === `play:${playlist.name}`;
+                        const deleting = playlistAction === `delete:${playlist.name}`;
+                        const adding = playlistAction === `add:${playlist.name}`;
+                        const busy = Boolean(playlistAction);
+                        return (
+                          <div
+                            key={playlist.name}
+                            className={`overflow-hidden rounded-2xl border transition-colors ${
+                              expanded
+                                ? "border-gold-primary/25 bg-gold-primary/[0.04]"
+                                : "border-white/5 bg-white/[0.02]"
+                            }`}
+                          >
+                            <div className="flex flex-wrap items-center gap-2.5 p-3 sm:flex-nowrap sm:gap-3">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setExpandedPlaylist(expanded ? null : playlist.name);
+                                  setDeleteTarget(null);
+                                }}
+                                aria-expanded={expanded}
+                                className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                              >
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold-primary/20 bg-gradient-to-br from-[#2a2238] to-[#14111c] text-gold-primary">
+                                  <i className={`fas ${expanded ? "fa-folder-open" : "fa-folder"}`} aria-hidden="true"></i>
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate text-sm font-semibold text-[#f0ecf5]">
+                                    {playlist.name}
+                                  </span>
+                                  <span className="block truncate text-xs text-[#8a8499]">
+                                    {playlist.trackCount} {playlist.trackCount === 1 ? "song" : "songs"}
+                                    {playlist.duration > 0 ? ` · ${formatTotalDuration(playlist.duration)}` : ""}
+                                  </span>
+                                </span>
+                              </button>
+
+                              <div className="flex shrink-0 items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handlePlayPlaylist(playlist)}
+                                  disabled={busy || playlist.trackCount === 0}
+                                  title={
+                                    playlist.trackCount === 0
+                                      ? "Add songs before playing this playlist"
+                                      : `Play playlist ${playlist.name}`
+                                  }
+                                  aria-label={`Play playlist ${playlist.name}`}
+                                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-gold-primary px-3.5 text-xs font-bold text-[#1c1726] transition hover:bg-[#c8bae1] disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  {playing ? (
+                                    <i className="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                                  ) : (
+                                    <i className="fas fa-play" aria-hidden="true"></i>
+                                  )}
+                                  <span className="hidden sm:inline">{playing ? "Starting" : "Play"}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setExpandedPlaylist(expanded ? null : playlist.name);
+                                    setDeleteTarget(null);
+                                  }}
+                                  aria-label={expanded ? `Hide songs in ${playlist.name}` : `Show songs in ${playlist.name}`}
+                                  aria-expanded={expanded}
+                                  title={expanded ? "Hide songs" : "Show songs"}
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-xs text-[#a9a3b7] transition-colors hover:bg-white/[0.08] hover:text-[#ece8f2]"
+                                >
+                                  <i
+                                    className={`fas fa-chevron-down transition-transform ${expanded ? "rotate-180" : ""}`}
+                                    aria-hidden="true"
+                                  ></i>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setDeleteTarget(playlist.name);
+                                    setPlaylistsError("");
+                                  }}
+                                  aria-label={`Delete playlist ${playlist.name}`}
+                                  title="Delete playlist"
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-xs text-[#a9a3b7] transition-colors hover:border-red-300/25 hover:bg-red-400/10 hover:text-red-200"
+                                >
+                                  <i className="fas fa-trash-can" aria-hidden="true"></i>
+                                </button>
+                              </div>
+                            </div>
+
+                            {deleteTarget === playlist.name && (
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-red-400/15 bg-red-400/[0.06] px-3 py-2.5 text-xs text-red-200">
+                                <span className="min-w-0">
+                                  Delete <span className="font-semibold text-[#ffe4e4]">{playlist.name}</span>? This cannot be undone.
+                                </span>
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => setDeleteTarget(null)}
+                                    disabled={busy}
+                                    className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-semibold text-[#d6d2de] hover:bg-white/[0.07] disabled:opacity-45"
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeletePlaylist(playlist.name)}
+                                    disabled={busy}
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-300/30 bg-red-400/15 px-3 py-1.5 text-[11px] font-semibold text-red-100 hover:bg-red-400/25 disabled:cursor-not-allowed disabled:opacity-45"
+                                  >
+                                    {deleting && <i className="fas fa-spinner fa-spin" aria-hidden="true"></i>}
+                                    {deleting ? "Deleting..." : "Delete"}
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+
+                            {expanded && (
+                              <div className="border-t border-white/5 px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
+                                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8a8499]">
+                                    Songs
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAddCurrentTrack(playlist)}
+                                    disabled={
+                                      !track ||
+                                      busy ||
+                                      playlist.trackCount >= playlistLimits.maxTracks
+                                    }
+                                    title={
+                                      !track
+                                        ? "Play a song first, then add it here"
+                                        : playlist.trackCount >= playlistLimits.maxTracks
+                                          ? "This playlist is full"
+                                          : "Add the song now playing"
+                                    }
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-gold-primary/25 bg-gold-primary/10 px-3 py-1.5 text-[11px] font-semibold text-gold-primary transition-colors hover:bg-gold-primary/20 disabled:cursor-not-allowed disabled:opacity-40"
+                                  >
+                                    {adding ? (
+                                      <i className="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                                    ) : (
+                                      <i className="fas fa-plus" aria-hidden="true"></i>
+                                    )}
+                                    {adding ? "Adding..." : "Add current song"}
+                                  </button>
+                                </div>
+
+                                {playlist.tracks.length === 0 ? (
+                                  <p className="rounded-xl border border-dashed border-white/10 px-3 py-4 text-center text-xs leading-relaxed text-[#8a8499]">
+                                    No songs yet. Play a song, then use &quot;Add current song&quot;. You can also delete this playlist and import a YouTube playlist instead.
+                                  </p>
+                                ) : (
+                                  <ol className="max-h-[360px] space-y-1.5 overflow-y-auto pr-1">
+                                    {playlist.tracks.map((item, index) => {
+                                      const removeKey = `remove:${playlist.name}:${index + 1}`;
+                                      const removing = playlistAction === removeKey;
+                                      return (
+                                        <li
+                                          key={`${item.uri || item.title}-${index}`}
+                                          className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-[#14111c]/60 p-2"
+                                        >
+                                          <span className="w-5 shrink-0 text-center font-mono text-[11px] text-[#777185]">
+                                            {index + 1}
+                                          </span>
+                                          <TrackArt
+                                            src={item.thumbnail}
+                                            className="h-9 w-9 rounded-lg"
+                                            iconClass="text-xs"
+                                          />
+                                          <div className="min-w-0 flex-1">
+                                            {item.uri ? (
+                                              <a
+                                                href={item.uri}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="block truncate text-xs font-semibold text-[#f0ecf5] transition-colors hover:text-gold-primary"
+                                              >
+                                                {item.title}
+                                              </a>
+                                            ) : (
+                                              <p className="truncate text-xs font-semibold text-[#f0ecf5]">
+                                                {item.title}
+                                              </p>
+                                            )}
+                                            <p className="truncate text-[11px] text-[#8a8499]">
+                                              {item.author}
+                                              {item.duration > 0 ? ` · ${formatTime(item.duration)}` : ""}
+                                            </p>
+                                          </div>
+                                          <button
+                                            type="button"
+                                            onClick={() => handleRemovePlaylistTrack(playlist, index + 1)}
+                                            disabled={busy}
+                                            aria-label={`Remove ${item.title} from ${playlist.name}`}
+                                            title="Remove song"
+                                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-[11px] text-[#a9a3b7] transition-colors hover:border-red-300/25 hover:bg-red-400/10 hover:text-red-200 disabled:cursor-not-allowed disabled:opacity-40"
+                                          >
+                                            {removing ? (
+                                              <i className="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                                            ) : (
+                                              <i className="fas fa-xmark" aria-hidden="true"></i>
+                                            )}
+                                          </button>
+                                        </li>
+                                      );
+                                    })}
+                                  </ol>
+                                )}
+                                {playlist.trackCount >= playlistLimits.maxTracks && (
+                                  <p className="mt-2 text-[11px] text-[#d9c08f]">
+                                    This playlist is full ({playlistLimits.maxTracks} songs).
+                                  </p>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   )}
                 </section>
               </div>
