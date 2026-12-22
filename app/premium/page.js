@@ -25,9 +25,7 @@ const TIERS = [
     features: [
       "Everything in Tier I",
       "Custom bot avatar, banner and bio",
-      "No-prefix commands",
-      "Extra server prefixes",
-      "Extra routing bots",
+      "Server-level no-prefix commands",
     ],
   },
   {
@@ -37,8 +35,19 @@ const TIERS = [
     price: "",
     features: [
       "Everything in Tier II",
-      "More routing bots",
-      "More voice channels playing at once",
+      "Up to 2 additional routing bots",
+    ],
+  },
+  {
+    name: "Tier IV",
+    icon: "fa-headset",
+    tagline: "For the biggest communities.",
+    badge: "Priority support",
+    price: "",
+    features: [
+      "Everything in Tier III",
+      "Up to 4 additional routing bots",
+      "Priority customer support",
     ],
   },
 ];
@@ -58,12 +67,12 @@ function PremiumPage() {
           More music. <span className="gradient-text">More control.</span>
         </h1>
         <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#aaa4b8] sm:text-lg">
-          Premium adds 24/7 mode, autoplay, a custom bot profile, no-prefix commands
-          and extra routing bots for busy servers.
+          Premium adds 24/7 mode, autoplay, a custom bot profile, server-level no-prefix
+          commands and additional routing bots. Tier IV also adds priority customer support.
         </p>
       </section>
 
-      <section className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <section className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
         {TIERS.map((tier) => (
           <article key={tier.name} className="glass-card flex flex-col rounded-2xl p-6 sm:p-7">
             <div className="mb-5 flex items-center justify-between gap-3">
