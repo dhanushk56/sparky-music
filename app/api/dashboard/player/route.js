@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/currentUser";
 import { getPlayer, sendPlayerAction } from "@/lib/botApi";
-import { getUserGuildsCached, normalizePlayerState } from "@/lib/dashboard";
+import {
+  getUserGuildsCached,
+  normalizeFleetPlayersResponse,
+  normalizePlayerState,
+} from "@/lib/dashboard";
 
 const ACTIONS = new Set(["play", "pause", "resume", "skip", "stop"]);
 
@@ -55,14 +59,18 @@ export async function GET(request) {
 
   const { searchParams } = new URL(request.url);
   const guildId = searchParams.get("guildId");
+  const botKey = String(searchParams.get("bot") || "").trim();
   if (!guildId) {
     return NextResponse.json({ error: "Missing server ID." }, { status: 400 });
   }
 
   try {
     await assertGuildAccess(auth.user, guildId);
-    const raw = await getPlayer(guildId);
-    return NextResponse.json({ player: normalizePlayerState(raw) });
+    const raw = await getPlayer(guildId, botKey);
+    return NextResponse.json({
+      player: normalizePlayerState(raw),
+      players: normalizeFleetPlayersResponse(raw),
+    });
   } catch (err) {
     if (err?.status === 403) {
       return NextResponse.json({ error: err.message }, { status: 403 });
@@ -85,6 +93,9 @@ export async function POST(request) {
   const guildId = body?.guildId;
   const action = body?.action;
   const query = typeof body?.query === "string" ? body.query.trim() : "";
+  const botKey = typeof body?.bot === "string" ? body.bot.trim() : "";
+  const title = typeof body?.title === "string" ? body.title.trim().slice(0, 300) : "";
+  const author = typeof body?.author === "string" ? body.author.trim().slice(0, 200) : "";
 
   if (!guildId) {
     return NextResponse.json({ error: "Missing server ID." }, { status: 400 });
@@ -101,13 +112,18 @@ export async function POST(request) {
 
   try {
     await assertGuildAccess(auth.user, guildId);
-    await sendPlayerAction(guildId, {
+    const raw = await sendPlayerAction(guildId, {
       action,
       query: action === "play" ? query : undefined,
+      title: action === "play" && title ? title : undefined,
+      author: action === "play" && author ? author : undefined,
+      bot: botKey || undefined,
       user_id: auth.user.id,
       username: auth.user.username,
     });
-    return NextResponse.json({ ok: true });
+    const payload = { ok: true, players: normalizeFleetPlayersResponse(raw) };
+    if (raw?.player) payload.player = normalizePlayerState(raw);
+    return NextResponse.json(payload);
   } catch (err) {
     if (err?.status === 403) {
       return NextResponse.json({ error: err.message }, { status: 403 });

@@ -1,15 +1,15 @@
 import Link from "next/link";
 
-// Flip this flag to true when Sparky Premium opens to everyone.
-const PREMIUM_LIVE = false;
-
 export const metadata = { title: "Premium" };
 
+// Add your own price to each tier, for example: price: "$5 / month".
+// Leave price empty to show "Ask in Discord".
 const TIERS = [
   {
     name: "Tier I",
     icon: "fa-moon",
     tagline: "Keep the music running.",
+    price: "",
     features: [
       "Everything in the free bot",
       "24/7 mode in your voice channel",
@@ -21,6 +21,7 @@ const TIERS = [
     icon: "fa-sliders",
     tagline: "Make Sparky yours.",
     badge: "Custom profile",
+    price: "",
     features: [
       "Everything in Tier I",
       "Custom bot avatar, banner and bio",
@@ -33,6 +34,7 @@ const TIERS = [
     name: "Tier III",
     icon: "fa-tower-broadcast",
     tagline: "Built for busy servers.",
+    price: "",
     features: [
       "Everything in Tier II",
       "More routing bots",
@@ -40,45 +42,6 @@ const TIERS = [
     ],
   },
 ];
-
-function PremiumGate() {
-  return (
-    <main className="main" style={{ maxWidth: "860px" }}>
-      <section className="glass-card relative overflow-hidden rounded-[1.75rem] px-6 py-14 sm:px-12 sm:py-20 text-center">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(183,168,214,0.12),transparent_58%)]"></div>
-        <div className="relative">
-          <div className="relative mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-gold-primary/25 bg-gold-primary/[0.08]">
-            <i className="fas fa-lock text-3xl text-gold-primary" aria-hidden="true"></i>
-            <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border border-gold-primary/25 bg-[#191522]">
-              <i className="fas fa-hammer text-xs text-gold-primary" aria-hidden="true"></i>
-            </span>
-          </div>
-          <div className="badge mb-4">
-            <i className="fas fa-circle text-[0.45rem]" aria-hidden="true"></i>
-            Building Now
-          </div>
-          <h1 className="mb-4 text-3xl font-orbitron font-bold text-[#f0ecf5] sm:text-4xl">
-            Sparky Premium is on the way.
-          </h1>
-          <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed text-[#aaa4b8] sm:text-lg">
-            We are building the premium page and its plans. Check back soon when it opens.
-          </p>
-          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link href="/" className="btn btn-primary w-full sm:w-auto">
-              Back to Home
-            </Link>
-            <Link href="/commands" className="btn btn-secondary w-full sm:w-auto">
-              Browse Commands
-            </Link>
-          </div>
-          <p className="mt-6 text-sm text-[#8a8499]">
-            All core music commands stay free.
-          </p>
-        </div>
-      </section>
-    </main>
-  );
-}
 
 function PremiumPage() {
   return (
@@ -114,7 +77,10 @@ function PremiumPage() {
               )}
             </div>
             <h2 className="mb-1 text-xl font-orbitron font-bold text-[#f0ecf5]">{tier.name}</h2>
-            <p className="mb-5 text-sm text-[#8a8499]">{tier.tagline}</p>
+            <p className="mb-4 text-sm text-[#8a8499]">{tier.tagline}</p>
+            <p className="mb-5 font-orbitron text-lg font-bold text-gold-primary">
+              {tier.price || "Ask in Discord"}
+            </p>
             <ul className="flex flex-1 flex-col gap-3">
               {tier.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#c4bfce]">
@@ -133,7 +99,7 @@ function PremiumPage() {
         </h2>
         <p className="mx-auto mb-7 max-w-xl text-sm leading-relaxed text-[#aaa4b8] sm:text-base">
           Use <code>/premium plans</code> or <code>//premplans</code> to see your server&apos;s options.
-          Pricing and availability will be shared at launch.
+          Ask in Discord for pricing on your server.
         </p>
         <Link href="/invite" className="btn btn-primary inline-flex items-center justify-center gap-2">
           <i className="fab fa-discord text-lg" aria-hidden="true"></i>
@@ -145,5 +111,5 @@ function PremiumPage() {
 }
 
 export default function PremiumRoute() {
-  return PREMIUM_LIVE ? <PremiumPage /> : <PremiumGate />;
+  return <PremiumPage />;
 }

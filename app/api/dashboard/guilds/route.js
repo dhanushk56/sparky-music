@@ -42,14 +42,16 @@ export async function GET() {
       getUserGuildsCached(user),
       getBotGuildsNormalized(),
     ]);
-    const botGuildIds = new Set(botGuilds.map((guild) => guild.id));
+    const botGuildById = new Map(botGuilds.map((guild) => [guild.id, guild]));
     const shared = [];
     const manageable = [];
 
     for (const raw of userGuildsRaw) {
       const guild = normalizeUserGuild(raw);
       if (!guild.id) continue;
-      guild.botPresent = botGuildIds.has(guild.id);
+      const botGuild = botGuildById.get(guild.id);
+      guild.botPresent = Boolean(botGuild);
+      guild.bots = botGuild?.bots || [];
       if (guild.botPresent) shared.push(guild);
       if (guild.canManage) {
         manageable.push({

@@ -23,6 +23,14 @@ function formatTotalDuration(totalSeconds) {
   return `${seconds}s`;
 }
 
+function pickPlayerBot(players, preferred, current) {
+  const valid = (key) => Boolean(key) && players.some((item) => item.bot === key);
+  if (valid(preferred)) return preferred;
+  if (valid(current)) return current;
+  const active = players.find((item) => item.connected && (item.playing || item.paused || item.track));
+  return active?.bot || players[0]?.bot || "";
+}
+
 function GuildIcon({ guild, className = "h-9 w-9 text-sm" }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -146,6 +154,151 @@ function InviteList({ guilds }) {
   );
 }
 
+function PlayerCards({ players, selectedBot, activeBot, page, onPageChange, onSelect }) {
+  const totalPages = Math.max(1, Math.ceil(players.length / 5));
+  const currentPage = Math.min(Math.max(1, page), totalPages);
+  const visiblePlayers = players.slice((currentPage - 1) * 5, currentPage * 5);
+  const selectedKey = selectedBot || activeBot || "main";
+
+  useEffect(() => {
+    if (page !== currentPage) onPageChange(currentPage);
+  }, [page, currentPage, onPageChange]);
+
+  return (
+    <section id="players" className="glass-card scroll-mt-24 rounded-[1.75rem] p-4 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <h2 className="font-orbitron text-lg font-bold text-[#f0ecf5]">Players</h2>
+          <span className="rounded-full border border-gold-primary/20 bg-gold-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-gold-primary">
+            {players.length} {players.length === 1 ? "bot" : "bots"}
+          </span>
+        </div>
+        {totalPages > 1 && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+              disabled={currentPage <= 1}
+              aria-label="Previous player page"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-xs text-[#a9a3b7] transition-colors hover:bg-white/[0.08] hover:text-[#ece8f2] disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <i className="fas fa-chevron-left" aria-hidden="true"></i>
+            </button>
+            <span className="min-w-[72px] text-center text-xs font-semibold text-[#a9a3b7]">
+              Page {currentPage} of {totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
+              disabled={currentPage >= totalPages}
+              aria-label="Next player page"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-xs text-[#a9a3b7] transition-colors hover:bg-white/[0.08] hover:text-[#ece8f2] disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <i className="fas fa-chevron-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {visiblePlayers.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.015] px-4 py-6 text-center text-xs text-[#8a8499]">
+          No player cards yet. Connect a bot to this server, then refresh.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          {visiblePlayers.map((item) => {
+            const itemBot = item.bot || "main";
+            const selected = itemBot === selectedKey;
+            const itemPaused = Boolean(item.paused);
+            const itemLive = Boolean(item.connected && (item.playing || itemPaused));
+            return (
+              <button
+                key={itemBot}
+                type="button"
+                onClick={() => onSelect(item)}
+                aria-pressed={selected}
+                aria-label={`Select ${item.botName || itemBot} player`}
+                className={`flex min-w-0 flex-col rounded-2xl border p-3 text-left transition-colors ${
+                  selected
+                    ? "border-gold-primary/35 bg-gold-primary/[0.08]"
+                    : "border-white/5 bg-white/[0.02] hover:border-gold-primary/20 hover:bg-white/[0.045]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold-primary/20 bg-gold-primary/10 text-xs text-gold-primary">
+                    <i className={`fas ${item.premium ? "fa-crown" : "fa-robot"}`} aria-hidden="true"></i>
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                      itemLive
+                        ? "border-[#8fc7a3]/25 bg-[#8fc7a3]/10 text-[#c8e6d2]"
+                        : "border-white/10 bg-white/[0.03] text-[#8a8499]"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        itemLive ? "bg-[#8fc7a3]" : "bg-[#6f6980]"
+                      }`}
+                    ></span>
+                    {itemLive ? (itemPaused ? "Paused" : "Live") : item.connected ? "Idle" : "Offline"}
+                  </span>
+                </div>
+                <p className="mt-2 truncate text-sm font-semibold text-[#f0ecf5]">
+                  {item.botName || (itemBot === "main" ? "Sparky" : itemBot)}
+                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                      item.premium
+                        ? "border-gold-primary/20 bg-gold-primary/10 text-gold-primary"
+                        : "border-white/10 bg-white/[0.03] text-[#a9a3b7]"
+                    }`}
+                  >
+                    {item.premium ? "Premium" : "Main"}
+                  </span>
+                  {selected && (
+                    <span className="rounded-full border border-gold-primary/25 bg-gold-primary/15 px-2 py-0.5 text-[10px] font-semibold text-gold-primary">
+                      Selected
+                    </span>
+                  )}
+                </div>
+                <div className="mt-3 min-h-[34px]">
+                  {item.track ? (
+                    <>
+                      <p className="truncate text-xs font-semibold text-[#ece8f2]">
+                        {item.track.title}
+                      </p>
+                      <p className="truncate text-[11px] text-[#8a8499]">
+                        {item.track.author}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="truncate text-xs text-[#8a8499]">
+                      {item.connected ? "Connected, nothing playing" : "Not in voice"}
+                    </p>
+                  )}
+                </div>
+                <p className="mt-2 truncate text-[10px] text-[#777185]">
+                  {item.botOnline === false
+                    ? "Bot offline"
+                    : item.voiceChannel
+                      ? `Voice: ${item.voiceChannel}`
+                      : item.queueLength > 0
+                        ? `${item.queueLength} queued`
+                        : "Ready"}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <p className="mt-3 text-xs leading-relaxed text-[#8a8499]">
+        Up to 5 player cards per page. Select a bot to play songs and use the controls on that bot.
+      </p>
+    </section>
+  );
+}
+
 export default function DashboardClient() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -181,11 +334,15 @@ export default function DashboardClient() {
   const [newPlaylistUrl, setNewPlaylistUrl] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [activeSection, setActiveSection] = useState("search");
+  const [players, setPlayers] = useState([]);
+  const [selectedBot, setSelectedBot] = useState("");
+  const [playerPage, setPlayerPage] = useState(1);
   const [playLoading, setPlayLoading] = useState(null);
   const [mounted, setMounted] = useState(false);
   const selectorRef = useRef(null);
   const searchBoxRef = useRef(null);
   const suggestionCacheRef = useRef(new Map());
+  const suppressSuggestionsRef = useRef(false);
 
   useEffect(() => {
     setMounted(true);
@@ -256,7 +413,11 @@ export default function DashboardClient() {
     setNewPlaylistName("");
     setNewPlaylistUrl("");
     setDeleteTarget(null);
+    setPlayers([]);
+    setSelectedBot("");
+    setPlayerPage(1);
     suggestionCacheRef.current = new Map();
+    suppressSuggestionsRef.current = false;
   }, [selectedId]);
 
   useEffect(() => {
@@ -283,15 +444,25 @@ export default function DashboardClient() {
     const loadPlayer = async (showLoading) => {
       if (showLoading) setPlayerLoading(true);
       try {
-        const res = await fetch(
-          `/api/dashboard/player?guildId=${encodeURIComponent(selectedId)}`,
-          { cache: "no-store" }
-        );
+        const params = new URLSearchParams({ guildId: selectedId });
+        const guildBots = (data?.shared || []).find((guild) => guild.id === selectedId)?.bots;
+        const allowedBot =
+          selectedBot && (!Array.isArray(guildBots) || guildBots.length === 0 || guildBots.includes(selectedBot))
+            ? selectedBot
+            : "";
+        if (allowedBot) params.set("bot", allowedBot);
+        const res = await fetch(`/api/dashboard/player?${params.toString()}`, { cache: "no-store" });
         const json = await res.json().catch(() => ({}));
         if (cancelled) return;
         if (res.ok && json.player) {
           setPlayer(json.player);
           setPosition(Math.max(0, Number(json.player.position) || 0));
+          if (Array.isArray(json.players) && json.players.length > 0) {
+            setPlayers(json.players);
+            setSelectedBot((current) => pickPlayerBot(json.players, json.player?.bot, current));
+          } else if (json.player.bot) {
+            setPlayers((current) => (current.length > 0 ? current : [json.player]));
+          }
           setPlayerError("");
         } else if (res.status === 401) {
           setNeedsLogin(true);
@@ -313,7 +484,7 @@ export default function DashboardClient() {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [selectedId, refreshTick, data]);
+  }, [selectedId, selectedBot, refreshTick, data]);
 
   useEffect(() => {
     if (!selectedId || !data) {
@@ -391,7 +562,7 @@ export default function DashboardClient() {
     setSuggestionIndex(-1);
 
     const timer = setTimeout(async () => {
-      if (cancelled) return;
+      if (cancelled || suppressSuggestionsRef.current) return;
       setSuggestionsLoading(true);
       setSuggestionsOpen(true);
       try {
@@ -401,7 +572,7 @@ export default function DashboardClient() {
           signal: controller.signal,
         });
         const json = await res.json().catch(() => ({}));
-        if (cancelled) return;
+        if (cancelled || suppressSuggestionsRef.current) return;
         if (res.status === 401) {
           setNeedsLogin(true);
           setLoginNotice(json.error || "");
@@ -478,6 +649,22 @@ export default function DashboardClient() {
     setData(null);
   };
 
+  const applyFleetResponse = (json) => {
+    if (!json || typeof json !== "object") return;
+    const fleet = Array.isArray(json.players) ? json.players : [];
+    if (fleet.length > 0) {
+      setPlayers(fleet);
+      setSelectedBot((current) => pickPlayerBot(fleet, json.player?.bot, current));
+    } else if (json.player?.bot) {
+      setSelectedBot(json.player.bot);
+    }
+    if (json.player) {
+      setPlayer(json.player);
+      setPosition(Math.max(0, Number(json.player.position) || 0));
+      setPlayerError("");
+    }
+  };
+
   const runAction = async (action) => {
     if (!selectedId || actionLoading) return;
     setActionLoading(action);
@@ -486,7 +673,7 @@ export default function DashboardClient() {
       const res = await fetch("/api/dashboard/player", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ guildId: selectedId, action }),
+        body: JSON.stringify({ guildId: selectedId, action, bot: selectedBot || undefined }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.status === 401) {
@@ -497,7 +684,8 @@ export default function DashboardClient() {
         setPlayerError(json.error || "The bot did not accept that action.");
         return;
       }
-      setRefreshTick((value) => value + 1);
+      applyFleetResponse(json);
+      if (!json.player) setRefreshTick((value) => value + 1);
     } catch {
       setPlayerError("Could not reach the bot.");
     } finally {
@@ -505,7 +693,7 @@ export default function DashboardClient() {
     }
   };
 
-  const playQuery = async (query, targetKey) => {
+  const playQuery = async (query, targetKey, meta = {}) => {
     const value = (query || "").trim();
     if (!value || !selectedId || playLoading) return;
     setPlayLoading(targetKey);
@@ -514,7 +702,14 @@ export default function DashboardClient() {
       const res = await fetch("/api/dashboard/player", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ guildId: selectedId, action: "play", query: value }),
+        body: JSON.stringify({
+          guildId: selectedId,
+          action: "play",
+          query: value,
+          bot: selectedBot || undefined,
+          title: meta.title || undefined,
+          author: meta.author || undefined,
+        }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.status === 401) {
@@ -526,6 +721,8 @@ export default function DashboardClient() {
         setSuggestionsOpen(false);
         return;
       }
+      applyFleetResponse(json);
+      suppressSuggestionsRef.current = false;
       setSearchQuery("");
       setSearchResults([]);
       setSuggestions([]);
@@ -572,6 +769,9 @@ export default function DashboardClient() {
     event.preventDefault();
     const value = searchQuery.trim();
     if (!value || !selectedId || searchLoading || playLoading) return;
+    suppressSuggestionsRef.current = true;
+    setSuggestions([]);
+    setSuggestionsLoading(false);
     setSuggestionsOpen(false);
     setSuggestionIndex(-1);
     if (/^https?:\/\//i.test(value)) {
@@ -606,8 +806,8 @@ export default function DashboardClient() {
   };
 
   const playTrackResult = (result, targetKey) => {
-    const query = result.uri || `${result.title} ${result.author || ""}`.trim();
-    playQuery(query, targetKey);
+    const fallback = `${result.title}${result.author && result.author !== "Unknown artist" ? ` ${result.author}` : ""}`.trim();
+    playQuery(result.uri || fallback, targetKey, { title: result.title, author: result.author });
   };
 
   const applyPlaylistsPayload = (json) => {
@@ -629,7 +829,7 @@ export default function DashboardClient() {
       const res = await fetch("/api/dashboard/playlists", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ guildId: selectedId, action, ...payload }),
+        body: JSON.stringify({ guildId: selectedId, action, bot: selectedBot || undefined, ...payload }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.status === 401) {
@@ -641,12 +841,8 @@ export default function DashboardClient() {
         return null;
       }
       applyPlaylistsPayload(json);
-      if (json.player) {
-        setPlayer(json.player);
-        setPosition(Math.max(0, Number(json.player.position) || 0));
-        setPlayerError("");
-      }
-      if (action === "play") setRefreshTick((value) => value + 1);
+      applyFleetResponse(json);
+      if (action === "play" && !json.player) setRefreshTick((value) => value + 1);
       if (successMessage) setPlaylistNotice(successMessage);
       return json;
     } catch {
@@ -766,6 +962,7 @@ export default function DashboardClient() {
   const creatingPlaylist =
     Boolean(playlistAction) && playlistAction === `${newPlaylistMode}:${newPlaylistName.trim()}`;
   const playlistAtLimit = playlists.length >= playlistLimits.maxPlaylists;
+  const fleetPlayers = players.length > 0 ? players : player ? [player] : [];
 
   return (
     <>
@@ -899,51 +1096,6 @@ export default function DashboardClient() {
               )}
             </div>
 
-            <nav className="mt-5 hidden space-y-1.5 lg:block" aria-label="Player sections">
-              <a
-                href="#search"
-                onClick={() => setActiveSection("search")}
-                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors ${
-                  activeSection === "search"
-                    ? "border-gold-primary/20 bg-gold-primary/10 text-gold-primary"
-                    : "border-transparent text-[#a9a3b7] hover:bg-white/[0.05] hover:text-[#ece8f2]"
-                }`}
-              >
-                <i className="fas fa-magnifying-glass w-4 text-center" aria-hidden="true"></i>
-                Search
-              </a>
-              <a
-                href="#queue"
-                onClick={() => setActiveSection("queue")}
-                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors ${
-                  activeSection === "queue"
-                    ? "border-gold-primary/20 bg-gold-primary/10 text-gold-primary"
-                    : "border-transparent text-[#a9a3b7] hover:bg-white/[0.05] hover:text-[#ece8f2]"
-                }`}
-              >
-                <i className="fas fa-list-ul w-4 text-center" aria-hidden="true"></i>
-                Queue
-                <span className="ml-auto rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold">
-                  {queueLength}
-                </span>
-              </a>
-              <a
-                href="#playlists"
-                onClick={() => setActiveSection("playlists")}
-                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors ${
-                  activeSection === "playlists"
-                    ? "border-gold-primary/20 bg-gold-primary/10 text-gold-primary"
-                    : "border-transparent text-[#a9a3b7] hover:bg-white/[0.05] hover:text-[#ece8f2]"
-                }`}
-              >
-                <i className="fas fa-folder-open w-4 text-center" aria-hidden="true"></i>
-                Playlists
-                <span className="ml-auto rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold">
-                  {playlists.length}
-                </span>
-              </a>
-            </nav>
-
             <div className="mt-5 rounded-xl border border-white/5 bg-white/[0.02] p-3">
               <div className="flex items-center gap-2 text-xs text-[#a9a3b7]">
                 <span
@@ -951,7 +1103,7 @@ export default function DashboardClient() {
                     player?.connected ? "bg-[#8fc7a3]" : "bg-[#6f6980]"
                   }`}
                 ></span>
-                {player?.connected ? "Bot connected to voice" : "Bot not in voice"}
+                {player?.botName || "Sparky"} {player?.connected ? "connected to voice" : "not in voice"}
               </div>
               <p className="mt-2 text-[11px] leading-relaxed text-[#777185]">
                 {player?.voiceChannel
@@ -1023,7 +1175,73 @@ export default function DashboardClient() {
               </section>
             ) : (
               <div className="space-y-4">
-                <section id="search" className="glass-card relative z-30 scroll-mt-24 rounded-[1.5rem] p-4 sm:p-5">
+                <PlayerCards
+                  players={fleetPlayers}
+                  selectedBot={selectedBot}
+                  activeBot={player?.bot || ""}
+                  page={playerPage}
+                  onPageChange={setPlayerPage}
+                  onSelect={(item) => {
+                    setSelectedBot(item.bot || "main");
+                    setPlayer(item);
+                    setPosition(Math.max(0, Number(item.position) || 0));
+                  }}
+                />
+
+                {playerError && (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+                    <span className="min-w-0">{playerError}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPlayerError("");
+                        setRefreshTick((value) => value + 1);
+                      }}
+                      className="shrink-0 rounded-lg border border-red-300/25 px-2.5 py-1 text-xs font-semibold hover:bg-red-400/10"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
+
+                <div role="tablist" aria-label="Player sections" className="glass-card flex gap-1.5 rounded-2xl p-1.5">
+                  {[
+                    { id: "search", label: "Search", icon: "fa-magnifying-glass" },
+                    { id: "queue", label: "Queue", icon: "fa-list-ul", count: queueLength },
+                    { id: "playlists", label: "Playlists", icon: "fa-folder-open", count: playlists.length },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      id={`tab-${tab.id}`}
+                      aria-selected={activeSection === tab.id}
+                      aria-controls={`panel-${tab.id}`}
+                      onClick={() => setActiveSection(tab.id)}
+                      className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-2 py-2.5 text-xs font-semibold transition-colors sm:gap-2 sm:px-3.5 sm:text-sm ${
+                        activeSection === tab.id
+                          ? "border-gold-primary/20 bg-gold-primary/10 text-gold-primary"
+                          : "border-transparent text-[#a9a3b7] hover:bg-white/[0.05] hover:text-[#ece8f2]"
+                      }`}
+                    >
+                      <i className={`fas ${tab.icon}`} aria-hidden="true"></i>
+                      <span>{tab.label}</span>
+                      {tab.count !== undefined && (
+                        <span className="hidden rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold sm:inline">
+                          {tab.count}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+
+                {activeSection === "search" && (
+                <section
+                  id="search"
+                  role="tabpanel"
+                  aria-labelledby="tab-search"
+                  className="glass-card relative z-30 scroll-mt-24 rounded-[1.5rem] p-4 sm:p-5"
+                >
                   <form onSubmit={handleSearch} className="flex flex-col gap-2.5 sm:flex-row">
                     <div className="relative min-w-0 flex-1" ref={searchBoxRef}>
                       <i
@@ -1036,6 +1254,7 @@ export default function DashboardClient() {
                         placeholder="Search songs, artists, or paste a link..."
                         value={searchQuery}
                         onChange={(event) => {
+                          suppressSuggestionsRef.current = false;
                           setSearchQuery(event.target.value);
                           setSuggestionIndex(-1);
                           setSearchError("");
@@ -1065,7 +1284,7 @@ export default function DashboardClient() {
                           id="search-suggestions"
                           role="listbox"
                           aria-label="Song suggestions"
-                          className="dropdown-panel absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-white/10 bg-[#17141f] shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
+                          className="dropdown-panel absolute left-0 right-0 top-[calc(100%+3.5rem)] z-40 mt-2 overflow-hidden rounded-2xl border border-white/10 bg-[#17141f] shadow-[0_18px_50px_rgba(0,0,0,0.55)] sm:top-full"
                         >
                           <div className="flex items-center justify-between gap-3 border-b border-white/5 px-3 py-2">
                             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8a8499]">
@@ -1237,24 +1456,15 @@ export default function DashboardClient() {
                     </div>
                   )}
                 </section>
-
-                {playerError && (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-sm text-red-200">
-                    <span className="min-w-0">{playerError}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPlayerError("");
-                        setRefreshTick((value) => value + 1);
-                      }}
-                      className="shrink-0 rounded-lg border border-red-300/25 px-2.5 py-1 text-xs font-semibold hover:bg-red-400/10"
-                    >
-                      Retry
-                    </button>
-                  </div>
                 )}
 
-                <section id="queue" className="glass-card scroll-mt-24 rounded-[1.75rem] p-4 sm:p-6">
+                {activeSection === "queue" && (
+                <section
+                  id="queue"
+                  role="tabpanel"
+                  aria-labelledby="tab-queue"
+                  className="glass-card scroll-mt-24 rounded-[1.75rem] p-4 sm:p-6"
+                >
                   <div className="mb-4 flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <h2 className="font-orbitron text-lg font-bold text-[#f0ecf5]">Queue</h2>
@@ -1310,8 +1520,15 @@ export default function DashboardClient() {
                     </ol>
                   )}
                 </section>
+                )}
 
-                <section id="playlists" className="glass-card scroll-mt-24 rounded-[1.75rem] p-4 sm:p-6">
+                {activeSection === "playlists" && (
+                <section
+                  id="playlists"
+                  role="tabpanel"
+                  aria-labelledby="tab-playlists"
+                  className="glass-card scroll-mt-24 rounded-[1.75rem] p-4 sm:p-6"
+                >
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <h2 className="font-orbitron text-lg font-bold text-[#f0ecf5]">Playlists</h2>
@@ -1716,6 +1933,7 @@ export default function DashboardClient() {
                     </div>
                   )}
                 </section>
+                )}
               </div>
             )}
           </section>
@@ -1751,11 +1969,11 @@ export default function DashboardClient() {
                   <p className="truncate text-xs text-[#a9a3b7]">
                     {track ? track.author : "Search for a song to begin"}
                   </p>
-                  {track?.requester && (
-                    <p className="truncate text-[11px] text-[#777185]">
-                      Requested by {track.requester}
-                    </p>
-                  )}
+                  <p className="truncate text-[11px] text-[#777185]">
+                    {player?.botName || (player?.bot === "main" ? "Sparky" : player?.bot) || "Sparky"}
+                    {player?.premium ? " · Premium bot" : ""}
+                    {track?.requester ? ` · Requested by ${track.requester}` : ""}
+                  </p>
                 </div>
               </div>
 

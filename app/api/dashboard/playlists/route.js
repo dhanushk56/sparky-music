@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/currentUser";
 import { getPlaylists, sendPlaylistAction } from "@/lib/botApi";
 import {
   getUserGuildsCached,
+  normalizeFleetPlayersResponse,
   normalizePlayerState,
   normalizePlaylistsResponse,
 } from "@/lib/dashboard";
@@ -90,6 +91,7 @@ export async function POST(request) {
   const action = body?.action;
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const url = typeof body?.url === "string" ? body.url.trim() : "";
+  const botKey = typeof body?.bot === "string" ? body.bot.trim() : "";
   const position = Number(body?.position);
 
   if (!guildId) {
@@ -123,6 +125,7 @@ export async function POST(request) {
       name,
       url: action === "import" ? url : undefined,
       position: action === "remove_track" ? position : undefined,
+      bot: botKey || undefined,
       user_id: auth.user.id,
       username: auth.user.username,
     });
@@ -131,6 +134,7 @@ export async function POST(request) {
       ok: true,
       ...normalized,
       ...(raw?.player ? { player: normalizePlayerState(raw) } : {}),
+      ...(Array.isArray(raw?.players) ? { players: normalizeFleetPlayersResponse(raw) } : {}),
     });
   } catch (err) {
     if (err?.status === 403) {
